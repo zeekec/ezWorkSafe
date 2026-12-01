@@ -231,7 +231,8 @@ Run after editing any markdown file to keep line lengths consistent.
 |----------|-------------|
 | [API.md](API.md) | Full API reference: every system service, Jetpack library, Kotlin construct, and test framework used |
 | [PLAN.md](PLAN.md) | Original implementation plan and post-plan feature additions |
-| [security.md](security.md) | Full security audit (findings, fixes, remaining low-priority items) |
+| [SECURITY.md](../SECURITY.md) | Supported versions and vulnerability reporting instructions |
+| [security-audit.md](security-audit.md) | Full security audit (findings, fixes, remaining low-priority items) |
 | [review.md](review.md) | Code review findings, test coverage gaps, build health |
 | [widget_spacing.md](widget_spacing.md) | Widget vertical centering deep-dive |
 | [AGENTS.md](../AGENTS.md) | AI agent workflow instructions, build commands, Android gotchas |
