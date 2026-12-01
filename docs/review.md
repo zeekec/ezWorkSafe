@@ -69,7 +69,7 @@ write, keeping the data layer free of widget dependencies.
 - PLAN.md: full implementation plan with post-plan additions
 - API.md: detailed API reference with docs links
 - review.md: this file
-- security.md: security audit
+- security-audit.md: security audit
 - widget_spacing.md: detailed widget centering analysis
 
 ---
@@ -239,7 +239,7 @@ write, keeping the data layer free of widget dependencies.
 | 5 | `DEVELOPMENT.md:41` | 52 unit tests | 57 unit tests | ✓ FIXED |
 | 6 | `DEVELOPMENT.md:58` | 22 E2E tests | 32 E2E tests | ✓ FIXED |
 | 7 | `PLAN.md:56-68` | Omitted `QuickSettingsToggleE2eTest.kt` | Included in file listing | ✓ FIXED |
-| 8 | `security.md:242` | Stale file line counts | All counts refreshed | ✓ FIXED |
+| 8 | `security-audit.md:242` | Stale file line counts | All counts refreshed | ✓ FIXED |
 
 ---
 

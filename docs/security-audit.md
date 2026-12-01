@@ -1,8 +1,11 @@
-# Security Audit: ezWorkSafe
+# ezWorkSafe Security Audit
 
-**Date:** 2026-05-25 **Last updated:** 2026-09-23 (added Semgrep SAST layer) **Scope:** Full codebase audit — permissions,
-IPC, logging, data handling, crypto, network, build pipeline. **Methodology:** Manual source code review plus automated
-SAST (Android Lint, CodeQL, Semgrep). No dynamic analysis or penetration testing performed.
+This is a codebase audit, not the vulnerability-reporting policy. See the repository's [SECURITY.md](../SECURITY.md) for
+supported versions and reporting instructions.
+
+**Date:** 2026-05-25 **Last updated:** 2026-09-23 (added Semgrep SAST layer) **Scope:** Full codebase audit —
+permissions, IPC, logging, data handling, crypto, network, build pipeline. **Methodology:** Manual source code review
+plus automated SAST (Android Lint, CodeQL, Semgrep). No dynamic analysis or penetration testing performed.
 
 ---
 
@@ -360,10 +363,10 @@ exit code governs `connectedDebugAndroidTest` success, so no build impact.
 **Files:** `.github/workflows/semgrep.yml`, `.semgrepignore`
 
 Semgrep (source-based, tree-sitter parser) was added as a third static-analysis layer (Android Lint → CodeQL → Semgrep).
-Runs `p/kotlin` + `p/java` + `p/owasp-top-ten` (~560 rules). Token-free (`semgrep scan`, `--metrics=off`, no account), no
-`--error` so findings appear in the Security → Code scanning tab (category `semgrep`) without failing CI. First scan
-produced 22 findings, all in CI config or by-design components: 19 `github-actions-mutable-action-tag` on workflow
-`@vX` action tags (kept mutable so Dependabot tracks them), 2 `dependabot-missing-cooldown` (config suggestion), and 1
+Runs `p/kotlin` + `p/java` + `p/owasp-top-ten` (~560 rules). Token-free (`semgrep scan`, `--metrics=off`, no account),
+no `--error` so findings appear in the Security → Code scanning tab (category `semgrep`) without failing CI. First scan
+produced 22 findings, all in CI config or by-design components: 19 `github-actions-mutable-action-tag` on workflow `@vX`
+action tags (kept mutable so Dependabot tracks them), 2 `dependabot-missing-cooldown` (config suggestion), and 1
 `java.android.security.exported_activity.exported_activity` on the `MainActivity` launcher export
 (`AndroidManifest.xml:34`) — a benign/expected match (launcher activities must be exported). All 22 were **dismissed via
 the code-scanning API** (09-2026) with per-type reasons; dismissal does NOT suppress the rules, so new drift still
@@ -380,9 +383,9 @@ Dependabot only alerts after a vulnerable dependency has landed on `main`. GitHu
 (`actions/dependency-review-action@v4`) diffs the dependency change in each PR — via the dependency graph fed by the
 Automatic Dependency Submission (Gradle) check — and blocks merges that *introduce* a vulnerable/GHSA'd
 (`fail-on-severity: moderate`) or denied-license dependency before they are merged. Registered as a **required status
-check** (context `dependency-review`) in the ProtectBranches ruleset (its first required status check, with strict up-to-date
-enforcement). `comment-summary-in-pr: always` posts a dependency-change summary to each PR. Requires `pull-requests:
-write` for the summary comment.
+check** (context `dependency-review`) in the ProtectBranches ruleset (its first required status check, with strict
+up-to-date enforcement). `comment-summary-in-pr: always` posts a dependency-change summary to each PR. Requires
+`pull-requests: write` for the summary comment.
 
 ---
 

@@ -58,7 +58,7 @@ but Android 17's instrumentation serializes the `@Ignore`'d `PermissionRefreshE2
 - Use `Fixes #N` (not `Fixes Issue #N`) in the PR body to auto-close issues on merge
 - GitHub does NOT recognize `Fixes Issue #N` — the word "Issue" breaks keyword detection
 - The commit message does not matter for auto-close, only the PR body
-- Verify docs are updated: search `docs/` for references to the old behavior — check `DEVELOPMENT.md`, `review.md`, `security.md`, `API.md`, `PLAN.md`, and any `docs/superpowers/` specs/plans
+- Verify docs are updated: search `docs/` for references to the old behavior — check `DEVELOPMENT.md`, `review.md`, `security-audit.md`, `API.md`, `PLAN.md`, and any `docs/superpowers/` specs/plans
 - **Before enabling auto-merge**, run E2E tests: `./gradlew connectedDebugAndroidTest` (requires emulator/device)
 - Use `gh pr merge --auto --squash` to enable auto-merge once CI/CodeQL pass
 
