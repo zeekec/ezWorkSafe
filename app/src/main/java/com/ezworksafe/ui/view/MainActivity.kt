@@ -46,11 +46,11 @@ class MainActivity : ComponentActivity() {
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
-        val anyDenied = result.values.any { !it }
-        if (anyDenied) {
+        val denied = result.filterValues { granted -> !granted }.keys
+        if (denied.isNotEmpty()) {
             Toast.makeText(
                 this,
-                "Camera and microphone permissions were denied. Status for these sensors may be unavailable.",
+                PermissionHelper.deniedPermissionsMessage(this, denied),
                 Toast.LENGTH_LONG
             ).show()
         }

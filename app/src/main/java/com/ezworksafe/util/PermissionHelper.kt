@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.ezworksafe.R
 
 /** Determines which runtime permissions this app requires and whether they're granted. */
 object PermissionHelper {
@@ -43,5 +44,23 @@ object PermissionHelper {
         return getRequiredRuntimePermissions(sdk).all {
             ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
         }
+    }
+
+    /** Builds a user-facing message naming the runtime permissions in [denied]. */
+    fun deniedPermissionsMessage(context: Context, denied: Set<String>): String {
+        if (denied.isEmpty()) return ""
+        val names = denied.map { permissionName(context, it) }.sorted()
+        return if (names.size == 1) {
+            context.getString(R.string.permission_denied_single, names.first())
+        } else {
+            context.getString(R.string.permission_denied_multiple, names.joinToString(", "))
+        }
+    }
+
+    private fun permissionName(context: Context, permission: String): String = when (permission) {
+        Manifest.permission.CAMERA -> context.getString(R.string.permission_camera)
+        Manifest.permission.RECORD_AUDIO -> context.getString(R.string.permission_microphone)
+        Manifest.permission.BLUETOOTH_CONNECT -> context.getString(R.string.permission_bluetooth)
+        else -> permission.substringAfterLast('.')
     }
 }
