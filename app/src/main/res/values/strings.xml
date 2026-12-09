@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">ezWorkSafe</string>
+    <string name="permission_camera">Camera</string>
+    <string name="permission_microphone">Microphone</string>
+    <string name="permission_bluetooth">Bluetooth</string>
+    <string name="permission_denied_single">Permission denied: %1$s. Sensor status may be unavailable.</string>
+    <string name="permission_denied_multiple">Permissions denied: %1$s. Sensor status may be unavailable.</string>
 </resources>

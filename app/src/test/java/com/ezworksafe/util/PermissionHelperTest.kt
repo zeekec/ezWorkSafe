@@ -6,6 +6,7 @@ package com.ezworksafe.util
 import android.Manifest
 import android.os.Build
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -77,5 +78,36 @@ class PermissionHelperTest {
         )
         assertTrue(PermissionHelper.areRuntimePermissionsGranted(app, Build.VERSION_CODES.R))
         assertFalse(PermissionHelper.areRuntimePermissionsGranted(app, Build.VERSION_CODES.S))
+    }
+
+    @Test
+    fun `deniedPermissionsMessage names a single denied permission`() {
+        val app = RuntimeEnvironment.getApplication()
+        assertEquals(
+            "Permission denied: Camera. Sensor status may be unavailable.",
+            PermissionHelper.deniedPermissionsMessage(app, setOf(Manifest.permission.CAMERA))
+        )
+    }
+
+    @Test
+    fun `deniedPermissionsMessage names multiple denied permissions`() {
+        val app = RuntimeEnvironment.getApplication()
+        assertEquals(
+            "Permissions denied: Bluetooth, Camera, Microphone. Sensor status may be unavailable.",
+            PermissionHelper.deniedPermissionsMessage(
+                app,
+                setOf(
+                    Manifest.permission.CAMERA,
+                    Manifest.permission.RECORD_AUDIO,
+                    Manifest.permission.BLUETOOTH_CONNECT
+                )
+            )
+        )
+    }
+
+    @Test
+    fun `deniedPermissionsMessage is empty when nothing was denied`() {
+        val app = RuntimeEnvironment.getApplication()
+        assertEquals("", PermissionHelper.deniedPermissionsMessage(app, emptySet()))
     }
 }

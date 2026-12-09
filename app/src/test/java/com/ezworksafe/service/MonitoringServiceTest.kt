@@ -3,6 +3,7 @@
 
 package com.ezworksafe.service
 
+import android.app.Application
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -181,7 +182,7 @@ class MonitoringServiceTest {
     }
 
     @Test
-    @Config(sdk = [Build.VERSION_CODES.O_MR1])
+    @Config(application = Application::class, sdk = [Build.VERSION_CODES.O_MR1])
     fun `service does not crash when Application is not EzWorkSafeApp`() {
         val service = Robolectric.buildService(MonitoringService::class.java).create().get()
 
