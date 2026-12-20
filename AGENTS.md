@@ -49,7 +49,7 @@ AudioManager, CameraManager), Flow/LiveData patterns. Training data may be outda
 Newest target AVD is `Pixel_8_Pro_Android_17` (`system-images;android-37.0;google_apis_playstore_ps16k;x86_64`, 16 KB
 pages, Play Store). Note: `connectedDebugAndroidTest` is green on it (runner reports `31 tests, 0 failed, 1 ignored`),
 but Android 17's instrumentation serializes the `@Ignore`'d `PermissionRefreshE2eTest` into the JUnit XML as an empty
-`name="null"` failure (cosmetic — exit code still 0). See `docs/review.md` finding 50.
+`name="null"` failure (cosmetic — exit code still 0). See GitHub issue #212.
 
 > `main` branch has repository rulesets requiring all changes through PRs (no direct pushes).
 
@@ -58,7 +58,7 @@ but Android 17's instrumentation serializes the `@Ignore`'d `PermissionRefreshE2
 - Use `Fixes #N` (not `Fixes Issue #N`) in the PR body to auto-close issues on merge
 - GitHub does NOT recognize `Fixes Issue #N` — the word "Issue" breaks keyword detection
 - The commit message does not matter for auto-close, only the PR body
-- Verify docs are updated: search `docs/` for references to the old behavior — check `DEVELOPMENT.md`, `review.md`, `security-audit.md`, `API.md`, `PLAN.md`, and any `docs/superpowers/` specs/plans
+- Verify docs are updated: search `docs/` for references to the old behavior — check `DEVELOPMENT.md`, `API.md`, `PLAN.md`, and any `docs/superpowers/` specs/plans
 - **Before enabling auto-merge**, run E2E tests: `./gradlew connectedDebugAndroidTest` (requires emulator/device)
 - Use `gh pr merge --auto --squash` to enable auto-merge once CI/CodeQL pass
 
@@ -127,6 +127,15 @@ app/src/main/java/com/ezworksafe/
   3. Glance Compose — `.clickable(actionStartActivity<MainActivity>())` in `SensorWidget.kt`
   Each path has an independent click action; the Glance `clickable` only covers the last.
 - **Receiver classes are intentionally duplicated**: `SensorWidgetReceiver` and `CompactWidgetReceiver` have near-identical `onUpdate()` logic. Do not refactor them into a shared base class — they extend `GlanceAppWidgetReceiver` with different `glanceAppWidget` types and may diverge.
+
+## Reviews & Audits
+Record every code-review, security-audit, or TODO finding as a GitHub issue in this repository. Do **not** create
+or update `docs/review.md`, `docs/security-audit.md`, or `docs/todo.md`; those files are retired.
+
+- Search existing issues before filing to avoid duplicates.
+- Use the repository's issue types (Bug, Task, Feature) and labels (`security`, `priority: ...`).
+- Include the affected file/line, why the finding still applies, and acceptance criteria.
+- Close the issue when the fix merges; do not reopen a markdown report.
 
 ## Plan Execution
 Default: **subagent-driven-development** — fresh subagent per task with two-stage review (spec compliance → code
