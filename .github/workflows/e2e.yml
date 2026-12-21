@@ -41,7 +41,8 @@ jobs:
       - name: Run E2E tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          # Match targetSdk (36). QuickSettingsToggleE2eTest requires API 36+.
+          api-level: 36
           target: google_apis
           arch: x86_64
           disable-animations: true

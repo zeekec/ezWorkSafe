@@ -96,7 +96,7 @@ done
 toggle, permission refresh, and themes.
 
 A scheduled CI workflow (`.github/workflows/e2e.yml`) runs these tests weekly (Monday 12:00 UTC) on a KVM-accelerated
-emulator. Manual trigger also available via the Actions tab.
+Android 16 (API 36) emulator. Manual trigger also available via the Actions tab.
 
 ---
 
