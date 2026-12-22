@@ -11,11 +11,9 @@ import com.ezworksafe.data.model.SensorType
  * and [SensorWidget] / [CompactWidget] (reader, Glance thread).
  *
  * Fields are [@Volatile][kotlin.jvm.Volatile] for cross-thread visibility.
- * [lastRefreshTime] is updated inside [MonitoringService.observeSensors] on every
- * sensor emission (including real-time WiFi/Bluetooth broadcasts and foreground
- * Mic/Cam refreshes), but **not** by [MonitoringService.pushWidgetUpdate] itself —
- * the timestamp reflects the most recent sensor emission and may lag behind the
- * widget display.
+ * [lastRefreshTime] is updated by [MonitoringService.observeSensors] only when the
+ * combined status snapshot changes, immediately before the widget push. It is
+ * **not** updated by [MonitoringService.pushWidgetUpdate] itself.
  */
 object WidgetState {
     @Volatile

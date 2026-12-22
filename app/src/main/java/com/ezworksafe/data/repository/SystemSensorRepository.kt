@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.update
 
 /**
  * Production sensor repository.
@@ -45,15 +46,27 @@ class SystemSensorRepository(private val context: Context) : SensorRepository {
         const val TAG = "SystemSensorRepository"
     }
 
-    /** Incremented on each [refresh] to trigger re-subscription via [flatMapLatest]. */
-    private val refreshTrigger = MutableStateFlow(0)
+    /** Incremented by [refresh] to restart the real-time WiFi/Bluetooth flows. */
+    private val realtimeRefreshTrigger = MutableStateFlow(0)
+
+    /** Incremented by [refresh] and [refreshSnapshotSensors] to restart Mic/Cam snapshots. */
+    private val snapshotRefreshTrigger = MutableStateFlow(0)
 
     override fun refresh() {
-        refreshTrigger.value++
+        realtimeRefreshTrigger.update { it + 1 }
+        snapshotRefreshTrigger.update { it + 1 }
+    }
+
+    override fun refreshSnapshotSensors() {
+        snapshotRefreshTrigger.update { it + 1 }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeSensor(type: SensorType): Flow<SensorStatus> {
+        val refreshTrigger = when (type) {
+            SensorType.WIFI, SensorType.BLUETOOTH -> realtimeRefreshTrigger
+            SensorType.MICROPHONE, SensorType.CAMERA -> snapshotRefreshTrigger
+        }
         return refreshTrigger.flatMapLatest {
             when (type) {
                 SensorType.WIFI -> observeWifiStatus()

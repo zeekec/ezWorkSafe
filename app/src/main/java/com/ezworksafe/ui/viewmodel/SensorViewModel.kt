@@ -53,4 +53,7 @@ class SensorViewModel(application: Application) : AndroidViewModel(application) 
 
     /** Triggers a re-query of all sensor statuses. */
     fun refresh() = repository.refresh()
+
+    /** Re-queries only the snapshot sensors (Mic/Cam), leaving WiFi/Bluetooth flows running. */
+    fun refreshSnapshotSensors() = repository.refreshSnapshotSensors()
 }

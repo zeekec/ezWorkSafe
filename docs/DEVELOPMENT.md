@@ -126,17 +126,18 @@ Android 16 (API 36) emulator. Manual trigger also available via the Actions tab.
 | Camera | AppOps `checkOpNoThrow` via `CameraManager.cameraIdList` (snapshot-only, no callback) | `CAMERA` (runtime) |
 
 WiFi and Bluetooth are real-time via `callbackFlow` + `BroadcastReceiver`. Mic and Camera are snapshot-only — they emit
-once on subscription and re-emit only via `refreshTrigger` + `flatMapLatest`. No `AudioRecordingCallback` or
-`AvailabilityCallback` is registered.
+once on subscription and re-emit only via the snapshot refresh trigger + `flatMapLatest`. `refresh()` restarts all
+flows; `refreshSnapshotSensors()` restarts only Mic/Cam. No `AudioRecordingCallback` or `AvailabilityCallback` is
+registered.
 
 **Rationale:** The app reports whether the hardware *can be accessed*, not whether it's in use. "Active" means
 permission granted AND AppOps allows access. Mic/Cam check permission + AppOps privacy toggle, then emit `Active` if
 both allow. No callbacks are registered — they were removed to avoid spontaneous state changes from callback events.
-When backgrounded, `WhileSubscribed(5_000)` stops collection; state refreshes only on `ON_RESUME` via `refresh()` →
-`flatMapLatest` re-subscription.
+When backgrounded, `WhileSubscribed(5_000)` stops collection; state refreshes on `ON_RESUME` via `refresh()` and while
+visible via `refreshSnapshotSensors()` → `flatMapLatest` re-subscription.
 
-A foreground polling loop in `MainActivity` (`repeatOnLifecycle(STARTED)` + `delay(2_000)` + `viewModel.refresh()`)
-re-queries Mic/Cam while visible. When the app goes below STARTED, the coroutine cancels immediately — avoiding the
+A foreground polling loop in `MainActivity` (`repeatOnLifecycle(STARTED)` + `delay(2_000)` +
+`viewModel.refreshSnapshotSensors()`) re-queries Mic/Cam while visible. When the app goes below STARTED, the coroutine cancels immediately — avoiding the
 Android 16 limitation where `checkOpNoThrow()` returns `MODE_IGNORED` for background processes regardless of the actual
 toggle state. This is server-side enforced with no client-side workaround.
 
@@ -163,15 +164,16 @@ app/src/main/java/com/ezworksafe/
 WiFi/BT: system broadcasts → BroadcastReceiver
 Mic/Cam: snapshot (permission + AppOps)
   → callbackFlow
-  → flatMapLatest (refreshTrigger)
+  → flatMapLatest (refresh triggers)
   → StateFlow (SensorViewModel)
   → Compose UI (StatusDashboard)
   → combine (MonitoringService)
   → WidgetState → RemoteViews push
 ```
 
-Foreground polling loop in `MainActivity` (`repeatOnLifecycle(STARTED)` + `delay(2_000)` + `viewModel.refresh()`)
-periodically re-queries Mic/Cam while visible. On `ON_RESUME`, an immediate single refresh fires.
+Foreground polling loop in `MainActivity` (`repeatOnLifecycle(STARTED)` + `delay(2_000)` +
+`viewModel.refreshSnapshotSensors()`) periodically re-queries Mic/Cam while visible. On `ON_RESUME`, an immediate full
+refresh fires.
 
 ---
 
@@ -201,7 +203,7 @@ Two home screen widgets:
 
 1. **Initial render** — Glance `AppWidget` via WorkManager (~45s delay)
 2. **Real-time updates** — `MonitoringService.pushWidgetUpdate()` pushes `RemoteViews` directly, bypassing Glance
-3. **On refresh** — tapping "Refresh" in the notification opens `MainActivity`, which triggers `repository.refresh()` → `flatMapLatest` restarts all sensor flows
+3. **On refresh** — tapping "Refresh" in the notification opens `MainActivity`, which triggers `repository.refresh()` → `flatMapLatest` restarts all sensor flows. The service applies `distinctUntilChanged` to the combined snapshot, so unchanged statuses do not rewrite the widgets or notification.
 
 ### Known limitation (Android 16)
 

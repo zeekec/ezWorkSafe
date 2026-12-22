@@ -33,6 +33,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 /**
@@ -59,6 +60,13 @@ class MonitoringService : Service() {
     }
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    private data class SensorSnapshot(
+        val wifi: SensorStatus,
+        val bt: SensorStatus,
+        val mic: SensorStatus,
+        val cam: SensorStatus
+    )
 
     override fun onCreate() {
         super.onCreate()
@@ -91,20 +99,24 @@ class MonitoringService : Service() {
                 repository.observeSensor(SensorType.BLUETOOTH).catch { emit(SensorStatus.Unavailable) },
                 repository.observeSensor(SensorType.MICROPHONE).catch { emit(SensorStatus.Unavailable) },
                 repository.observeSensor(SensorType.CAMERA).catch { emit(SensorStatus.Unavailable) }
-            ) { wifi, bt, mic, cam ->
-                WidgetState.statuses = mapOf(
-                    SensorType.WIFI to wifi,
-                    SensorType.BLUETOOTH to bt,
-                    SensorType.MICROPHONE to mic,
-                    SensorType.CAMERA to cam
-                )
-                WidgetState.lastRefreshTime = System.currentTimeMillis()
-                pushWidgetUpdate(wifi, bt, mic, cam)
-                "WiFi: ${wifi.label} | BT: ${bt.label} | Mic: ${mic.label} | Cam: ${cam.label}"
-            }.collect { text ->
-                val notification = createNotification(text)
-                startForegroundNotification(notification)
-            }
+            ) { wifi, bt, mic, cam -> SensorSnapshot(wifi, bt, mic, cam) }
+                .distinctUntilChanged()
+                .collect { snapshot ->
+                    WidgetState.statuses = mapOf(
+                        SensorType.WIFI to snapshot.wifi,
+                        SensorType.BLUETOOTH to snapshot.bt,
+                        SensorType.MICROPHONE to snapshot.mic,
+                        SensorType.CAMERA to snapshot.cam
+                    )
+                    WidgetState.lastRefreshTime = System.currentTimeMillis()
+                    pushWidgetUpdate(snapshot.wifi, snapshot.bt, snapshot.mic, snapshot.cam)
+                    startForegroundNotification(
+                        createNotification(
+                            "WiFi: ${snapshot.wifi.label} | BT: ${snapshot.bt.label} | " +
+                                "Mic: ${snapshot.mic.label} | Cam: ${snapshot.cam.label}"
+                        )
+                    )
+                }
         }
     }
 

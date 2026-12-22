@@ -14,9 +14,15 @@ import android.os.Process
 import androidx.test.core.app.ApplicationProvider
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +35,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [Build.VERSION_CODES.O_MR1])
 class SystemSensorRepositoryFlowsTest {
@@ -157,6 +164,34 @@ class SystemSensorRepositoryFlowsTest {
         repo.refresh()
         val afterRefresh = repo.observeSensor(SensorType.WIFI).first()
         assertEquals(SensorStatus.Blocked, afterRefresh)
+    }
+
+    @Test
+    fun `refreshSnapshotSensors re-emits microphone flow`() = runTest {
+        grantMicPermission()
+        val values = async {
+            repo.observeSensor(SensorType.MICROPHONE).take(2).toList()
+        }
+        runCurrent()
+
+        repo.refreshSnapshotSensors()
+        runCurrent()
+
+        assertEquals(2, values.await().size)
+    }
+
+    @Test
+    fun `refreshSnapshotSensors does not restart wifi flow`() = runTest {
+        val values = async {
+            repo.observeSensor(SensorType.WIFI).take(2).toList()
+        }
+        runCurrent()
+
+        repo.refreshSnapshotSensors()
+        runCurrent()
+
+        assertFalse(values.isCompleted)
+        values.cancel()
     }
 
     private fun grantMicPermission() {
