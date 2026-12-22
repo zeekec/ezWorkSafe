@@ -8,6 +8,16 @@
 ./gradlew installDebug  # build and install debug APK to connected device
 ```
 
+### Git hooks
+
+Enable the committed pre-commit hook once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The hook blocks committing `keystore.properties`.
+
 ### App version
 
 The app version is **derived from the nearest `vX.Y.Z` git tag** at configuration time in `app/build.gradle.kts`. There
