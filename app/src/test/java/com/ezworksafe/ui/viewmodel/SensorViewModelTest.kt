@@ -77,6 +77,17 @@ class SensorViewModelTest {
     }
 
     @Test
+    fun `refreshSnapshotSensors calls repository refreshSnapshotSensors`() {
+        val repo = mock<SensorRepository>()
+        val app = mock<EzWorkSafeApp> {
+            on { sensorRepository } doReturn repo
+        }
+        val vm = SensorViewModel(app)
+        vm.refreshSnapshotSensors()
+        verify(repo).refreshSnapshotSensors()
+    }
+
+    @Test
     fun `status flow updates when repository emits`() = runTest(testDispatcher) {
         val vm = SensorViewModel(mockApp)
         val collectJob: Job = launch {

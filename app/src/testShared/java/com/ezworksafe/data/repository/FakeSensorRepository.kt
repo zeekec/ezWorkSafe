@@ -20,6 +20,8 @@ class FakeSensorRepository : SensorRepository {
 
     override fun refresh() = Unit
 
+    override fun refreshSnapshotSensors() = Unit
+
     fun setStatus(type: SensorType, status: SensorStatus) {
         statuses.getValue(type).value = status
     }

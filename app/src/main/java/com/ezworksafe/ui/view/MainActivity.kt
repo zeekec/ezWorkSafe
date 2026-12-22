@@ -32,9 +32,9 @@ import com.ezworksafe.util.PermissionHelper
  * **Refresh triggers:**
  * - [Lifecycle.Event.ON_RESUME]: Immediate single refresh — brings Mic/Cam snapshot
  *   statuses up to date after returning to foreground.
- * - Foreground polling loop (2s interval while [Lifecycle.State.STARTED]): Continuously
- *   refreshes to ensure the UI reflects current state and to work around Android 16's
- *   `checkOpNoThrow` limitation for background processes.
+ * - Foreground polling loop (2s interval while [Lifecycle.State.STARTED]): Re-queries
+ *   only the Mic/Cam snapshot sensors to detect privacy-toggle changes; WiFi/Bluetooth
+ *   stay subscribed to their system broadcasts.
  */
 class MainActivity : ComponentActivity() {
 
@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
                 while (true) {
                     delay(2_000L)
                     try {
-                        viewModel.refresh()
+                        viewModel.refreshSnapshotSensors()
                     } catch (e: Exception) {
                         Log.w(TAG, "Sensor refresh failed; continuing polling", e)
                     }

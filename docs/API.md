@@ -313,10 +313,12 @@ links to official documentation.
 interface SensorRepository {
     fun observeSensor(type: SensorType): Flow<SensorStatus>
     fun refresh()
+    fun refreshSnapshotSensors()
 }
 ```
 - **Implementation:** `SystemSensorRepository` — uses `callbackFlow` with `BroadcastReceiver` (WiFi/BT) or snapshot `emitState()` (Mic/Cam)
-- **refresh():** Increments `refreshTrigger` → `flatMapLatest` restarts all sensor flows
+- **refresh():** Increments both refresh triggers → `flatMapLatest` restarts all sensor flows
+- **refreshSnapshotSensors():** Increments only the Mic/Cam trigger, leaving WiFi/Bluetooth flows subscribed
 - **File:** `data/repository/SensorRepository.kt`
 
 ---

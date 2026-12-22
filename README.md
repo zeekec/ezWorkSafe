@@ -20,7 +20,7 @@ Everything runs on-device. No data ever leaves your phone.
 ## Features
 
 - **Real-time status dashboard** — open the app to see all four sensors at once;
-  sensor state refreshes every 2 seconds while the app is open
+  WiFi/Bluetooth update in real time and mic/camera state refreshes every 2 seconds
 - **Home screen widgets** — two sizes: a bar widget with all sensor states and a
   compact 1×1 widget with colored dots
 - **Persistent notification** — a discreet foreground notification keeps the

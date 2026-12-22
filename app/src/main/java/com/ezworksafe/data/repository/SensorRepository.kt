@@ -19,4 +19,7 @@ interface SensorRepository {
 
     /** Triggers re-emission of all sensor flows (e.g., on app resume). */
     fun refresh()
+
+    /** Triggers re-emission of snapshot-only flows (Mic/Cam) without restarting WiFi/Bluetooth. */
+    fun refreshSnapshotSensors()
 }
