@@ -55,8 +55,9 @@ class MonitoringService : Service() {
         const val CHANNEL_ID = "ezworksafe_monitoring"
         const val NOTIFICATION_ID = 1
         private const val TAG = "MonitoringService"
-        private const val REQUEST_CODE_WIDGET = 0
-        private const val REQUEST_CODE_REFRESH = 1
+        // Widget IDs are non-negative, so negative codes namespace these service PendingIntents.
+        private const val REQUEST_CODE_WIDGET = -1
+        private const val REQUEST_CODE_REFRESH = -2
     }
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -192,6 +193,7 @@ class MonitoringService : Service() {
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
+            .setContentIntent(refreshPendingIntent)
             .addAction(0, "Refresh", refreshPendingIntent)
             .build()
     }

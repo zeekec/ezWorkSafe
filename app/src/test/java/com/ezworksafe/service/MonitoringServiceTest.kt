@@ -18,6 +18,7 @@ import com.ezworksafe.widget.buildWidgetRemoteViews
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.ui.view.MainActivity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -159,6 +160,32 @@ class MonitoringServiceTest {
 
         val refreshAction = notification.actions?.find { it.title == "Refresh" }
         assertNotNull("Notification should have a Refresh action", refreshAction)
+    }
+
+    @Test
+    @Config(application = EzWorkSafeApp::class, sdk = [Build.VERSION_CODES.O_MR1])
+    fun `service notification opens the app when tapped`() {
+        val service = Robolectric.buildService(MonitoringService::class.java).create().get()
+        val notification = service.createNotification("Test status")
+
+        assertNotNull("Notification should have a content intent", notification.contentIntent)
+    }
+
+    @Test
+    @Config(application = EzWorkSafeApp::class, sdk = [Build.VERSION_CODES.O_MR1])
+    fun `notification content intent does not collide with widget click intent`() {
+        val service = Robolectric.buildService(MonitoringService::class.java).create().get()
+        val notification = service.createNotification("Test status")
+
+        val widgetIntent = Intent(service, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val widgetPendingIntent = PendingIntent.getActivity(
+            service, 1, widgetIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        assertNotEquals(notification.contentIntent, widgetPendingIntent)
     }
 
     @Test
