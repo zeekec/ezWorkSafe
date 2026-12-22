@@ -22,6 +22,7 @@ import com.ezworksafe.EzWorkSafeApp
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
 import com.ezworksafe.data.repository.SensorRepository
+import com.ezworksafe.ui.labelRes
 import com.ezworksafe.ui.view.MainActivity
 import com.ezworksafe.widget.CompactWidgetReceiver
 import com.ezworksafe.widget.SensorWidgetReceiver
@@ -72,7 +73,7 @@ class MonitoringService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        startForegroundNotification(createNotification("Starting..."))
+        startForegroundNotification(createNotification(getString(R.string.notification_starting)))
         observeSensors()
     }
 
@@ -113,8 +114,13 @@ class MonitoringService : Service() {
                     pushWidgetUpdate(snapshot.wifi, snapshot.bt, snapshot.mic, snapshot.cam)
                     startForegroundNotification(
                         createNotification(
-                            "WiFi: ${snapshot.wifi.label} | BT: ${snapshot.bt.label} | " +
-                                "Mic: ${snapshot.mic.label} | Cam: ${snapshot.cam.label}"
+                            getString(
+                                R.string.notification_status_summary,
+                                getString(snapshot.wifi.labelRes()),
+                                getString(snapshot.bt.labelRes()),
+                                getString(snapshot.mic.labelRes()),
+                                getString(snapshot.cam.labelRes())
+                            )
                         )
                     )
                 }
@@ -147,7 +153,7 @@ class MonitoringService : Service() {
         )
         if (sensorIds.isNotEmpty()) {
             val views = buildWidgetRemoteViews(
-                packageName, wifi, bt, mic, cam,
+                this, wifi, bt, mic, cam,
                 WidgetState.lastRefreshTime, android.text.format.DateFormat.getTimeFormat(this),
                 openAppIntent = openAppIntent
             )
@@ -187,7 +193,7 @@ class MonitoringService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("ezWorkSafe")
+            .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
@@ -196,7 +202,7 @@ class MonitoringService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setOngoing(true)
             .setContentIntent(refreshPendingIntent)
-            .addAction(0, "Refresh", refreshPendingIntent)
+            .addAction(0, getString(R.string.notification_refresh), refreshPendingIntent)
             .build()
     }
 
@@ -204,10 +210,10 @@ class MonitoringService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Monitoring",
+            getString(R.string.notification_channel_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "ezWorkSafe background sensor monitoring"
+            description = getString(R.string.notification_channel_description)
         }
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(channel)

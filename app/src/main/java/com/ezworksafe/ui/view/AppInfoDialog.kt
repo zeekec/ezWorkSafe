@@ -32,12 +32,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
+import com.ezworksafe.R
 
 /**
  * Modal bottom sheet with About, How It Works, and Permissions sections.
@@ -66,7 +68,7 @@ fun AppInfoDialog(
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
-                text = "About & Help",
+                text = stringResource(R.string.about_help_title),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -76,7 +78,7 @@ fun AppInfoDialog(
             Spacer(modifier = Modifier.height(8.dp))
 
             ExpandableSection(
-                title = "About",
+                title = stringResource(R.string.about_section_title),
                 initiallyExpanded = true
             ) {
                 val context = LocalContext.current
@@ -90,24 +92,22 @@ fun AppInfoDialog(
                     context.packageManager.getPackageInfo(context.packageName, 0).versionName
                 } ?: "?"
                 Text(
-                    text = "ezWorkSafe v$versionName",
+                    text = stringResource(R.string.about_version, versionName),
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Real-time visibility into WiFi, Bluetooth, " +
-                            "Microphone, and Camera access status for " +
-                            "workplace safety and privacy.",
+                    text = stringResource(R.string.about_description),
                     lineHeight = 20.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Copyright 2026 Erik Zeek",
+                    text = stringResource(R.string.about_copyright),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "Licensed under Apache License 2.0",
+                    text = stringResource(R.string.about_license),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -118,64 +118,51 @@ fun AppInfoDialog(
             Spacer(modifier = Modifier.height(8.dp))
 
             ExpandableSection(
-                title = "How It Works"
+                title = stringResource(R.string.how_it_works_title)
             ) {
                 Text(
-                    text = "A foreground service keeps WiFi and Bluetooth " +
-                            "status updated in real-time, and checks " +
-                            "Microphone and Camera access each time you " +
-                            "open the app.",
+                    text = stringResource(R.string.how_it_works_service),
                     lineHeight = 20.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "WiFi and Bluetooth status are detected via " +
-                            "system broadcasts and update in real-time.",
+                    text = stringResource(R.string.how_it_works_realtime),
                     lineHeight = 20.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Microphone and Camera status show whether " +
-                            "those sensors are accessible to this app, based " +
-                            "on permission grants and system privacy toggles.",
+                    text = stringResource(R.string.how_it_works_access),
                     lineHeight = 20.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "A home screen widget shows status at a glance.",
+                    text = stringResource(R.string.how_it_works_widget),
                     fontWeight = FontWeight.Medium,
                     lineHeight = 20.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Left section (WiFi, BT): updates in real-time " +
-                            "via system broadcasts.",
+                    text = stringResource(R.string.how_it_works_left_section),
                     lineHeight = 20.sp
                 )
                 Text(
-                    text = "Right section (Mic, Cam): reflects the state " +
-                            "from the last time you opened the app.",
+                    text = stringResource(R.string.how_it_works_right_section),
                     lineHeight = 20.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Android 16 restricts background detection of " +
-                            "Mic/Cam privacy toggles. To refresh this " +
-                            "section, open the app or tap \"Refresh\" in " +
-                            "the notification.",
+                    text = stringResource(R.string.how_it_works_android16),
                     color = MaterialTheme.colorScheme.error,
                     lineHeight = 20.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "While the app is open, microphone and camera " +
-                            "states refresh every 2 seconds to detect privacy " +
-                            "toggle changes.",
+                    text = stringResource(R.string.how_it_works_polling),
                     lineHeight = 20.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Tapping the widget opens the app.",
+                    text = stringResource(R.string.how_it_works_widget_tap),
                     lineHeight = 20.sp
                 )
             }
@@ -185,28 +172,23 @@ fun AppInfoDialog(
             Spacer(modifier = Modifier.height(8.dp))
 
             ExpandableSection(
-                title = "Permissions"
+                title = stringResource(R.string.permissions_title)
             ) {
                 PermissionRow(
-                    permission = "ACCESS_WIFI_STATE",
-                    explanation = "Required to display whether WiFi is " +
-                            "enabled. Auto-granted by the system."
+                    permission = stringResource(R.string.permissions_wifi_name),
+                    explanation = stringResource(R.string.permissions_wifi_description)
                 )
                 PermissionRow(
-                    permission = "BLUETOOTH / BLUETOOTH_CONNECT",
-                    explanation = "Required to display whether Bluetooth is " +
-                            "enabled. BLUETOOTH_CONNECT requires runtime " +
-                            "permission on Android 12+."
+                    permission = stringResource(R.string.permissions_bluetooth_name),
+                    explanation = stringResource(R.string.permissions_bluetooth_description)
                 )
                 PermissionRow(
-                    permission = "RECORD_AUDIO",
-                    explanation = "Required to verify microphone privacy " +
-                            "toggle status. The app never records audio."
+                    permission = stringResource(R.string.permissions_audio_name),
+                    explanation = stringResource(R.string.permissions_audio_description)
                 )
                 PermissionRow(
-                    permission = "CAMERA",
-                    explanation = "Required to verify camera privacy " +
-                            "toggle status. The app never captures images."
+                    permission = stringResource(R.string.permissions_camera_name),
+                    explanation = stringResource(R.string.permissions_camera_description)
                 )
             }
 
@@ -238,7 +220,7 @@ private fun ExpandableSection(
         )
         Icon(
             imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-            contentDescription = if (expanded) "Collapse" else "Expand"
+            contentDescription = stringResource(if (expanded) R.string.collapse else R.string.expand)
         )
     }
 

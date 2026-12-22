@@ -33,12 +33,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ezworksafe.R
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
+import com.ezworksafe.ui.displayNameRes
+import com.ezworksafe.ui.labelRes
 import com.ezworksafe.ui.viewmodel.SensorViewModel
 
 /** Main dashboard screen showing all four sensor statuses as cards. */
@@ -67,14 +71,14 @@ fun StatusDashboard(viewModel: SensorViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "ezWorkSafe",
+            text = stringResource(R.string.app_name),
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = 8.dp)
         )
 
         Text(
-            text = "Sensor Status",
+            text = stringResource(R.string.dashboard_sensor_status),
             fontSize = 16.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 16.dp)
@@ -88,7 +92,7 @@ fun StatusDashboard(viewModel: SensorViewModel) {
             onClick = { showInfoDialog = true },
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
-            Text("About & Help")
+            Text(stringResource(R.string.about_help_title))
         }
     }
 
@@ -121,14 +125,14 @@ private fun StatusCard(sensorType: SensorType, status: SensorStatus) {
             Spacer(modifier = Modifier.width(16.dp))
 
             Text(
-                text = sensorType.displayName,
+                text = stringResource(sensorType.displayNameRes()),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f)
             )
 
             Text(
-                text = status.label,
+                text = stringResource(status.labelRes()),
                 fontSize = 14.sp,
                 color = Color(status.color),
                 fontWeight = FontWeight.SemiBold
