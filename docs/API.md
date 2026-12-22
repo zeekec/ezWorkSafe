@@ -230,6 +230,8 @@ links to official documentation.
 | `android:name=".service.MonitoringService"` | Service | Foreground service, `foregroundServiceType="specialUse"`, not exported |
 | `android.hardware.camera` (required=false) | Feature | Camera hardware optional — app works without it |
 | `android.hardware.microphone` (required=false) | Feature | Microphone hardware optional — app works without it |
+| `android.hardware.bluetooth` (required=false) | Feature | Bluetooth hardware optional — status shows `Unavailable` without an adapter |
+| `android.hardware.wifi` (required=false) | Feature | WiFi hardware optional — status shows `Unavailable` without a WiFi service |
 
 **Docs:** https://developer.android.com/guide/topics/manifest/manifest-intro
 
