@@ -1,6 +1,7 @@
 name: Release
 
-# Creates a GitHub Release with the signed APK on every semver tag push (vX.Y.Z).
+# Creates a GitHub Release with the signed APK on every semver tag push
+# (vMAJOR.MINOR.PATCH; prerelease tags are rejected).
 # The APK's versionName/versionCode are stamped from the tag, so they always match.
 
 on:
@@ -38,8 +39,15 @@ jobs:
         id: version
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tags must use vMAJOR.MINOR.PATCH without a prerelease suffix, got ${GITHUB_REF_NAME}"
+            exit 1
+          fi
           IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
-          MAJOR=${MAJOR:-0}; MINOR=${MINOR:-0}; PATCH=${PATCH:-0}
+          if (( MINOR >= 100 || PATCH >= 100 )); then
+            echo "::error::Tag ${GITHUB_REF_NAME} has minor=${MINOR} patch=${PATCH}; both must be < 100"
+            exit 1
+          fi
           CODE=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))
           echo "name=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "code=${CODE}" >> "$GITHUB_OUTPUT"
