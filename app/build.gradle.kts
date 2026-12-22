@@ -77,11 +77,11 @@ fun resolveGitVersion(): Pair<String, Int> {
     // works whether HEAD is a branch tip or a detached checkout of the tag.
     val commitsAhead = git("rev-list", "--count", "$tag..HEAD")?.toIntOrNull() ?: 0
     val versionName = if (commitsAhead > 0) "$base+$commitsAhead" else base
-    // Tolerate short tags (v0.2) the same way release.yml does, defaulting to 0.
     val parts = base.split(".")
-    val major = parts.getOrNull(0)?.toIntOrNull() ?: 0
-    val minor = parts.getOrNull(1)?.toIntOrNull() ?: 0
-    val patch = parts.getOrNull(2)?.toIntOrNull() ?: 0
+    require(parts.size == 3 && parts.all { it.toIntOrNull() != null }) {
+        "Tag $tag is not a supported release tag; expected vMAJOR.MINOR.PATCH without a prerelease suffix."
+    }
+    val (major, minor, patch) = parts.map { it.toInt() }
     require(minor < 100 && patch < 100) {
         "Tag $tag has minor=$minor patch=$patch; both must be < 100 because versionCode " +
             "packs them into two decimal places (major*10000 + minor*100 + patch)."

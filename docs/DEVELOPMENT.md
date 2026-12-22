@@ -41,6 +41,8 @@ Notes:
   `-SNAPSHOT` marker; the tag is authoritative by design.
 - **Minor and patch must stay below 100.** `v0.150.0` fails the build with an explanatory error rather than silently
   colliding with `v0.1.50`'s code.
+- **Tags must be exactly `vMAJOR.MINOR.PATCH`.** Prerelease or short tags (`v1.2`, `v1.2.3-rc1`) fail the build:
+  versionCode cannot encode them monotonically without changing the meaning of already-published codes.
 - **Config cache handles the git lookup correctly.** Gradle tracks the external `git` process as a configuration
   cache input, so committing invalidates the entry and the `+N` count updates on the next build. Verified: the count
   advanced `+7` to `+8` across a commit with no extra flags, and the cache is still reused when nothing has changed.
