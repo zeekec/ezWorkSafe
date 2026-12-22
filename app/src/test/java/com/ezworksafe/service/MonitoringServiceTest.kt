@@ -210,6 +210,15 @@ class MonitoringServiceTest {
     }
 
     @Test
+    @Config(application = EzWorkSafeApp::class, sdk = [Build.VERSION_CODES.O_MR1])
+    fun `service notification hides content on secure lock screens`() {
+        val service = Robolectric.buildService(MonitoringService::class.java).create().get()
+        val notification = service.createNotification("WiFi: Active | BT: Blocked | Mic: Denied | Cam: Active")
+
+        assertEquals(Notification.VISIBILITY_PRIVATE, notification.visibility)
+    }
+
+    @Test
     @Config(application = Application::class, sdk = [Build.VERSION_CODES.O_MR1])
     fun `service does not crash when Application is not EzWorkSafeApp`() {
         val service = Robolectric.buildService(MonitoringService::class.java).create().get()
