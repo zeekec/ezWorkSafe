@@ -192,6 +192,8 @@ class MonitoringService : Service() {
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            // Status-at-a-glance is intentional; PRIVATE hides the content on secure lock screens.
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setOngoing(true)
             .setContentIntent(refreshPendingIntent)
             .addAction(0, "Refresh", refreshPendingIntent)
