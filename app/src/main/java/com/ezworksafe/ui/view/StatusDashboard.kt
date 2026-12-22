@@ -25,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
 import com.ezworksafe.ui.viewmodel.SensorViewModel
@@ -44,10 +44,10 @@ import com.ezworksafe.ui.viewmodel.SensorViewModel
 /** Main dashboard screen showing all four sensor statuses as cards. */
 @Composable
 fun StatusDashboard(viewModel: SensorViewModel) {
-    val wifiStatus by viewModel.wifiStatus.collectAsState()
-    val bluetoothStatus by viewModel.bluetoothStatus.collectAsState()
-    val micStatus by viewModel.micStatus.collectAsState()
-    val cameraStatus by viewModel.cameraStatus.collectAsState()
+    val wifiStatus by viewModel.wifiStatus.collectAsStateWithLifecycle()
+    val bluetoothStatus by viewModel.bluetoothStatus.collectAsStateWithLifecycle()
+    val micStatus by viewModel.micStatus.collectAsStateWithLifecycle()
+    val cameraStatus by viewModel.cameraStatus.collectAsStateWithLifecycle()
     var showInfoDialog by remember { mutableStateOf(false) }
 
     val statuses = mapOf(
