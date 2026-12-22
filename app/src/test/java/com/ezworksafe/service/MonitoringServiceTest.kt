@@ -39,7 +39,6 @@ class MonitoringServiceTest {
     }
 
     private val ctx: Context = ApplicationProvider.getApplicationContext()
-    private val pkg: String = ctx.packageName
 
     @Suppress("UNCHECKED_CAST")
     private fun getActionCount(views: RemoteViews): Int {
@@ -56,7 +55,7 @@ class MonitoringServiceTest {
     @Test
     fun `buildWidgetRemoteViews constructs successfully`() {
         val views = buildWidgetRemoteViews(
-            packageName = pkg,
+            context = ctx,
             wifi = SensorStatus.Active,
             bt = SensorStatus.Unavailable,
             mic = SensorStatus.Denied,
@@ -79,7 +78,7 @@ class MonitoringServiceTest {
         )
         for (state in states) {
             val views = buildWidgetRemoteViews(
-                packageName = pkg,
+                context = ctx,
                 wifi = state, bt = state,
                 mic = state, cam = state,
                 lastRefreshTime = 0L,
@@ -102,7 +101,7 @@ class MonitoringServiceTest {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val views = buildWidgetRemoteViews(
-            packageName = pkg,
+            context = ctx,
             wifi = SensorStatus.Active,
             bt = SensorStatus.Unavailable,
             mic = SensorStatus.Denied,
@@ -120,7 +119,7 @@ class MonitoringServiceTest {
     @Test
     fun `buildWidgetRemoteViews with null PendingIntent still works`() {
         val views = buildWidgetRemoteViews(
-            packageName = pkg,
+            context = ctx,
             wifi = SensorStatus.Active,
             bt = SensorStatus.Unavailable,
             mic = SensorStatus.Denied,

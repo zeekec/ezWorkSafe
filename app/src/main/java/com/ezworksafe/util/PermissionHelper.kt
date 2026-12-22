@@ -58,9 +58,9 @@ object PermissionHelper {
     }
 
     private fun permissionName(context: Context, permission: String): String = when (permission) {
-        Manifest.permission.CAMERA -> context.getString(R.string.permission_camera)
-        Manifest.permission.RECORD_AUDIO -> context.getString(R.string.permission_microphone)
-        Manifest.permission.BLUETOOTH_CONNECT -> context.getString(R.string.permission_bluetooth)
+        Manifest.permission.CAMERA -> context.getString(R.string.sensor_camera)
+        Manifest.permission.RECORD_AUDIO -> context.getString(R.string.sensor_microphone)
+        Manifest.permission.BLUETOOTH_CONNECT -> context.getString(R.string.sensor_bluetooth)
         else -> permission.substringAfterLast('.')
     }
 }

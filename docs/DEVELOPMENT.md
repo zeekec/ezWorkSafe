@@ -167,7 +167,7 @@ app/src/main/java/com/ezworksafe/
 │   └── view/           # MainActivity + StatusDashboard + AppInfoDialog + EzWorkSafeTheme
 ├── service/            # MonitoringService (foreground, pushes widget updates)
 ├── widget/             # SensorWidget (Glance), SensorWidgetReceiver, WidgetState singleton
-└── util/               # PermissionHelper, FormatUtils
+└── util/               # PermissionHelper
 ```
 
 ### Data flow

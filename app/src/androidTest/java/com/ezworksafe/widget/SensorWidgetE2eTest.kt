@@ -77,10 +77,10 @@ class SensorWidgetE2eTest {
             SensorType.CAMERA to SensorStatus.Unavailable
         )
 
-        assertEquals("Active", WidgetState.statuses[SensorType.WIFI]?.label)
-        assertEquals("Blocked", WidgetState.statuses[SensorType.BLUETOOTH]?.label)
-        assertEquals("Denied", WidgetState.statuses[SensorType.MICROPHONE]?.label)
-        assertEquals("Unavailable", WidgetState.statuses[SensorType.CAMERA]?.label)
+        assertEquals(SensorStatus.Active, WidgetState.statuses[SensorType.WIFI])
+        assertEquals(SensorStatus.Blocked, WidgetState.statuses[SensorType.BLUETOOTH])
+        assertEquals(SensorStatus.Denied, WidgetState.statuses[SensorType.MICROPHONE])
+        assertEquals(SensorStatus.Unavailable, WidgetState.statuses[SensorType.CAMERA])
     }
 
     @Test
@@ -112,7 +112,7 @@ class SensorWidgetE2eTest {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val views = buildWidgetRemoteViews(
-            packageName = context.packageName,
+            context = context,
             wifi = SensorStatus.Active,
             bt = SensorStatus.Unavailable,
             mic = SensorStatus.Denied,

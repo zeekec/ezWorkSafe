@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalContext
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -29,6 +30,8 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
+import com.ezworksafe.ui.labelRes
+import com.ezworksafe.ui.shortNameRes
 import com.ezworksafe.ui.view.MainActivity
 
 /**
@@ -75,7 +78,7 @@ private fun WidgetContent(statuses: Map<SensorType, SensorStatus>) {
                 val wifiBtList = statuses.filterKeys { it in wifiBtSensors }.entries.toList()
                 wifiBtList.forEachIndexed { index, (type, status) ->
                     SensorCell(
-                        name = type.shortName,
+                        nameRes = type.shortNameRes(),
                         status = status,
                         modifier = GlanceModifier.defaultWeight()
                     )
@@ -107,7 +110,7 @@ private fun WidgetContent(statuses: Map<SensorType, SensorStatus>) {
                     val micCamList = statuses.filterKeys { it in micCamSensors }.entries.toList()
                     micCamList.forEachIndexed { index, (type, status) ->
                         SensorCell(
-                            name = type.shortName,
+                            nameRes = type.shortNameRes(),
                             status = status,
                             modifier = GlanceModifier.defaultWeight()
                         )
@@ -126,7 +129,8 @@ private fun WidgetContent(statuses: Map<SensorType, SensorStatus>) {
 }
 
 @Composable
-private fun SensorCell(name: String, status: SensorStatus, modifier: GlanceModifier) {
+private fun SensorCell(nameRes: Int, status: SensorStatus, modifier: GlanceModifier) {
+    val context = LocalContext.current
     Column(
         modifier = modifier.padding(horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -139,14 +143,14 @@ private fun SensorCell(name: String, status: SensorStatus, modifier: GlanceModif
         ) {
         }
         Text(
-            text = name,
+            text = context.getString(nameRes),
             style = TextStyle(
                 color = ColorProvider(widgetLabelTextColor),
                 fontSize = 9.sp
             )
         )
         Text(
-            text = status.label,
+            text = context.getString(status.labelRes()),
             style = TextStyle(
                 color = ColorProvider(ComposeColor(status.color)),
                 fontSize = 10.sp

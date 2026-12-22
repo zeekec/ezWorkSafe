@@ -1,8 +1,71 @@
 <resources>
     <string name="app_name">ezWorkSafe</string>
-    <string name="permission_camera">Camera</string>
-    <string name="permission_microphone">Microphone</string>
-    <string name="permission_bluetooth">Bluetooth</string>
+
+    <!-- Sensor names -->
+    <string name="sensor_wifi">WiFi</string>
+    <string name="sensor_bluetooth">Bluetooth</string>
+    <string name="sensor_microphone">Microphone</string>
+    <string name="sensor_camera">Camera</string>
+    <string name="sensor_wifi_short">WiFi</string>
+    <string name="sensor_bluetooth_short">BT</string>
+    <string name="sensor_microphone_short">Mic</string>
+    <string name="sensor_camera_short">Cam</string>
+
+    <!-- Sensor statuses -->
+    <string name="status_active">Active</string>
+    <string name="status_denied">Denied</string>
+    <string name="status_blocked">Blocked</string>
+    <string name="status_unknown">Unknown</string>
+    <string name="status_unavailable">Unavailable</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_sensor_status">Sensor Status</string>
+    <string name="about_help_title">About &amp; Help</string>
+
+    <!-- Widgets -->
+    <string name="widget_placeholder">...</string>
+    <string name="widget_last_updated">Updated %1$s</string>
+
+    <!-- Notification -->
+    <string name="notification_starting">Starting...</string>
+    <string name="notification_refresh">Refresh</string>
+    <string name="notification_status_summary">WiFi: %1$s | BT: %2$s | Mic: %3$s | Cam: %4$s</string>
+    <string name="notification_channel_name">Monitoring</string>
+    <string name="notification_channel_description">ezWorkSafe background sensor monitoring</string>
+
+    <!-- Permission denial -->
     <string name="permission_denied_single">Permission denied: %1$s. Sensor status may be unavailable.</string>
     <string name="permission_denied_multiple">Permissions denied: %1$s. Sensor status may be unavailable.</string>
+
+    <!-- About & Help -->
+    <string name="about_version">ezWorkSafe v%1$s</string>
+    <string name="about_description">Real-time visibility into WiFi, Bluetooth, Microphone, and Camera access status for workplace safety and privacy.</string>
+    <string name="about_copyright">Copyright 2026 Erik Zeek</string>
+    <string name="about_license">Licensed under Apache License 2.0</string>
+    <string name="about_section_title">About</string>
+    <string name="how_it_works_title">How It Works</string>
+    <string name="how_it_works_service">A foreground service keeps WiFi and Bluetooth status updated in real-time, and checks Microphone and Camera access each time you open the app.</string>
+    <string name="how_it_works_realtime">WiFi and Bluetooth status are detected via system broadcasts and update in real-time.</string>
+    <string name="how_it_works_access">Microphone and Camera status show whether those sensors are accessible to this app, based on permission grants and system privacy toggles.</string>
+    <string name="how_it_works_widget">A home screen widget shows status at a glance.</string>
+    <string name="how_it_works_left_section">Left section (WiFi, BT): updates in real-time via system broadcasts.</string>
+    <string name="how_it_works_right_section">Right section (Mic, Cam): reflects the state from the last time you opened the app.</string>
+    <string name="how_it_works_android16">Android 16 restricts background detection of Mic/Cam privacy toggles. To refresh this section, open the app or tap \"Refresh\" in the notification.</string>
+    <string name="how_it_works_polling">While the app is open, microphone and camera states refresh every 2 seconds to detect privacy toggle changes.</string>
+    <string name="how_it_works_widget_tap">Tapping the widget opens the app.</string>
+
+    <!-- Permissions section -->
+    <string name="permissions_title">Permissions</string>
+    <string name="permissions_wifi_name">ACCESS_WIFI_STATE</string>
+    <string name="permissions_wifi_description">Required to display whether WiFi is enabled. Auto-granted by the system.</string>
+    <string name="permissions_bluetooth_name">BLUETOOTH / BLUETOOTH_CONNECT</string>
+    <string name="permissions_bluetooth_description">Required to display whether Bluetooth is enabled. BLUETOOTH_CONNECT requires runtime permission on Android 12+.</string>
+    <string name="permissions_audio_name">RECORD_AUDIO</string>
+    <string name="permissions_audio_description">Required to verify microphone privacy toggle status. The app never records audio.</string>
+    <string name="permissions_camera_name">CAMERA</string>
+    <string name="permissions_camera_description">Required to verify camera privacy toggle status. The app never captures images.</string>
+
+    <!-- Expandable sections -->
+    <string name="expand">Expand</string>
+    <string name="collapse">Collapse</string>
 </resources>

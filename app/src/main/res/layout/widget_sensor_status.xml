@@ -34,7 +34,7 @@
                 android:id="@+id/label_wifi"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="WiFi"
+                android:text="@string/sensor_wifi_short"
                 android:textSize="9sp" />
 
             <TextView
@@ -68,7 +68,7 @@
                 android:id="@+id/label_bt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="BT"
+                android:text="@string/sensor_bluetooth_short"
                 android:textSize="9sp" />
 
             <TextView
@@ -118,7 +118,7 @@
                     android:id="@+id/label_mic"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Mic"
+                    android:text="@string/sensor_microphone_short"
                     android:textSize="9sp" />
 
                 <TextView
@@ -152,7 +152,7 @@
                     android:id="@+id/label_cam"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cam"
+                    android:text="@string/sensor_camera_short"
                     android:textSize="9sp" />
 
                 <TextView

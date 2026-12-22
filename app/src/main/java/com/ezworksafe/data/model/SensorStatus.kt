@@ -15,31 +15,32 @@ private val UNAVAILABLE_COLOR = 0xFF616161.toInt()
  * **Semantics:** The app reports whether a sensor *can be accessed*, not whether it is
  * currently in use. [Active] means the runtime permission is granted AND AppOps allows
  * hardware access. For WiFi/BT it means the radio is enabled.
+ *
+ * User-facing labels live in the UI layer so this model stays Android-resource free.
  */
 sealed class SensorStatus(
-    val label: String,
     val color: Int
 ) {
     /** Permission granted and AppOps permits access (or radio is on for WiFi/BT). */
-    data object Active : SensorStatus("Active", ACTIVE_COLOR)
+    data object Active : SensorStatus(ACTIVE_COLOR)
 
     /** Runtime permission not granted by the user. */
-    data object Denied : SensorStatus("Denied", DENIED_COLOR)
+    data object Denied : SensorStatus(DENIED_COLOR)
 
     /** Device-wide restriction, such as a disabled radio or a verified system privacy block. */
-    data object Blocked : SensorStatus("Blocked", BLOCKED_COLOR)
+    data object Blocked : SensorStatus(BLOCKED_COLOR)
 
     /** Access could not be determined; do not claim either allowed or blocked. */
-    data object Unknown : SensorStatus("Unknown", UNKNOWN_COLOR)
+    data object Unknown : SensorStatus(UNKNOWN_COLOR)
 
     /** Sensor hardware or system service not available on this device. */
-    data object Unavailable : SensorStatus("Unavailable", UNAVAILABLE_COLOR)
+    data object Unavailable : SensorStatus(UNAVAILABLE_COLOR)
 }
 
 /** Identifies which device sensor is being queried. */
-enum class SensorType(val displayName: String, val shortName: String) {
-    WIFI("WiFi", "WiFi"),
-    BLUETOOTH("Bluetooth", "BT"),
-    MICROPHONE("Microphone", "Mic"),
-    CAMERA("Camera", "Cam")
+enum class SensorType {
+    WIFI,
+    BLUETOOTH,
+    MICROPHONE,
+    CAMERA
 }

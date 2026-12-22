@@ -4,12 +4,14 @@
 package com.ezworksafe.widget
 
 import android.app.PendingIntent
+import android.content.Context
 import android.widget.RemoteViews
 import com.ezworksafe.R
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
-import com.ezworksafe.util.formatLastUpdated
+import com.ezworksafe.ui.labelRes
 import java.text.DateFormat
+import java.util.Date
 
 /**
  * Builds [RemoteViews] for the full-size SensorWidget.
@@ -20,7 +22,7 @@ import java.text.DateFormat
  * a divider.
  */
 internal fun buildWidgetRemoteViews(
-    packageName: String,
+    context: Context,
     wifi: SensorStatus, bt: SensorStatus,
     mic: SensorStatus, cam: SensorStatus,
     lastRefreshTime: Long,
@@ -36,7 +38,7 @@ internal fun buildWidgetRemoteViews(
         SensorType.CAMERA to Pair(R.id.dot_cam, R.id.status_cam),
     )
 
-    val views = RemoteViews(packageName, R.layout.widget_sensor_status)
+    val views = RemoteViews(context.packageName, R.layout.widget_sensor_status)
     views.setInt(R.id.widget_root, "setBackgroundColor", widgetBgDark)
     views.setInt(R.id.left_section, "setBackgroundColor", widgetBgDark)
     views.setInt(R.id.right_section, "setBackgroundColor", widgetBgRight)
@@ -44,13 +46,23 @@ internal fun buildWidgetRemoteViews(
         val (dotId, statusId) = cellMap[type] ?: return@forEach
         views.setInt(dotId, "setBackgroundColor", status.color)
         views.setTextColor(statusId, status.color)
-        views.setTextViewText(statusId, status.label)
+        views.setTextViewText(statusId, context.getString(status.labelRes()))
     }
     views.setTextColor(R.id.label_wifi, widgetLabelText)
     views.setTextColor(R.id.label_bt, widgetLabelText)
     views.setTextColor(R.id.label_mic, widgetLabelText)
     views.setTextColor(R.id.label_cam, widgetLabelText)
-    views.setTextViewText(R.id.last_updated, formatLastUpdated(lastRefreshTime, timeFormat))
+    views.setTextViewText(
+        R.id.last_updated,
+        if (lastRefreshTime == 0L) {
+            ""
+        } else {
+            context.getString(
+                R.string.widget_last_updated,
+                timeFormat.format(Date(lastRefreshTime))
+            )
+        }
+    )
     views.setTextColor(R.id.last_updated, widgetLabelText)
     if (openAppIntent != null) {
         views.setOnClickPendingIntent(R.id.widget_root, openAppIntent)

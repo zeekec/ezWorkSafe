@@ -300,15 +300,17 @@ links to official documentation.
 
 **File:** `data/model/SensorStatus.kt`
 
-### 9.2 SensorType (enum)
-| Value | Display Name | Short Name |
-|-------|-------------|-----------|
-| `WIFI` | "WiFi" | "WiFi" |
-| `BLUETOOTH` | "Bluetooth" | "BT" |
-| `MICROPHONE` | "Microphone" | "Mic" |
-| `CAMERA` | "Camera" | "Cam" |
+User-facing labels are mapped in `ui/SensorResources.kt` via `SensorStatus.labelRes()`.
 
-**File:** `data/model/SensorStatus.kt`
+### 9.2 SensorType (enum)
+| Value | Display Name Resource | Short Name Resource |
+|-------|-----------------------|---------------------|
+| `WIFI` | `R.string.sensor_wifi` | `R.string.sensor_wifi_short` |
+| `BLUETOOTH` | `R.string.sensor_bluetooth` | `R.string.sensor_bluetooth_short` |
+| `MICROPHONE` | `R.string.sensor_microphone` | `R.string.sensor_microphone_short` |
+| `CAMERA` | `R.string.sensor_camera` | `R.string.sensor_camera_short` |
+
+**File:** `data/model/SensorStatus.kt` (the enum); resource mappings live in `ui/SensorResources.kt`.
 
 ### 9.3 SensorRepository (interface)
 ```kotlin
