@@ -73,7 +73,8 @@ class MonitoringServiceTest {
     fun `buildWidgetRemoteViews handles all state combinations`() {
         val states = listOf(
             SensorStatus.Active, SensorStatus.Unavailable,
-            SensorStatus.Denied, SensorStatus.Blocked, SensorStatus.Unavailable
+            SensorStatus.Denied, SensorStatus.Blocked,
+            SensorStatus.Unknown, SensorStatus.Unavailable
         )
         for (state in states) {
             val views = buildWidgetRemoteViews(

@@ -180,7 +180,7 @@ class AppOpsBlockedTest {
 
     @Suppress("DEPRECATION")
     @Test
-    fun `mic blocked when app ops is ignored`() = runTest {
+    fun `mic unknown when app ops is ignored`() = runTest {
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
 
         val appOps = mock<AppOpsManager>().apply {
@@ -199,12 +199,12 @@ class AppOpsBlockedTest {
 
         val repo = SystemSensorRepository(context)
         val status = repo.observeSensor(SensorType.MICROPHONE).first()
-        assertEquals(SensorStatus.Blocked, status)
+        assertEquals(SensorStatus.Unknown, status)
     }
 
     @Suppress("DEPRECATION")
     @Test
-    fun `camera blocked when app ops is ignored`() = runTest {
+    fun `camera unknown when app ops is ignored`() = runTest {
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.CAMERA)
 
         val appOps = mock<AppOpsManager>().apply {
@@ -223,7 +223,72 @@ class AppOpsBlockedTest {
 
         val repo = SystemSensorRepository(context)
         val status = repo.observeSensor(SensorType.CAMERA).first()
-        assertEquals(SensorStatus.Blocked, status)
+        assertEquals(SensorStatus.Unknown, status)
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `mic unknown when app ops is errored`() = runTest {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
+
+        val appOps = mock<AppOpsManager>().apply {
+            whenever(unsafeCheckOpNoThrow(AppOpsManager.OPSTR_RECORD_AUDIO, Process.myUid(), "com.ezworksafe"))
+                .doReturn(AppOpsManager.MODE_ERRORED)
+        }
+        val context = mock<Context>().apply {
+            whenever(getSystemService(Context.APP_OPS_SERVICE)).doReturn(appOps)
+            whenever(applicationContext).doReturn(this)
+            whenever(packageName).doReturn("com.ezworksafe")
+        }
+
+        val repo = SystemSensorRepository(context)
+        val status = repo.observeSensor(SensorType.MICROPHONE).first()
+        assertEquals(SensorStatus.Unknown, status)
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `mic unknown when app ops throws SecurityException`() = runTest {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
+
+        val appOps = mock<AppOpsManager>().apply {
+            whenever(unsafeCheckOpNoThrow(AppOpsManager.OPSTR_RECORD_AUDIO, Process.myUid(), "com.ezworksafe"))
+                .thenThrow(SecurityException("denied"))
+        }
+        val context = mock<Context>().apply {
+            whenever(getSystemService(Context.APP_OPS_SERVICE)).doReturn(appOps)
+            whenever(applicationContext).doReturn(this)
+            whenever(packageName).doReturn("com.ezworksafe")
+        }
+
+        val repo = SystemSensorRepository(context)
+        val status = repo.observeSensor(SensorType.MICROPHONE).first()
+        assertEquals(SensorStatus.Unknown, status)
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [Build.VERSION_CODES.O_MR1])
+class AppOpsBlockedApi27Test {
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `mic unknown when app ops is ignored on API 27`() = runTest {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
+
+        val appOps = mock<AppOpsManager>().apply {
+            whenever(checkOpNoThrow(AppOpsManager.OPSTR_RECORD_AUDIO, Process.myUid(), "com.ezworksafe"))
+                .doReturn(AppOpsManager.MODE_IGNORED)
+        }
+        val context = mock<Context>().apply {
+            whenever(getSystemService(Context.APP_OPS_SERVICE)).doReturn(appOps)
+            whenever(applicationContext).doReturn(this)
+            whenever(packageName).doReturn("com.ezworksafe")
+        }
+
+        val repo = SystemSensorRepository(context)
+        val status = repo.observeSensor(SensorType.MICROPHONE).first()
+        assertEquals(SensorStatus.Unknown, status)
     }
 }
 
@@ -233,7 +298,7 @@ class AppOpsBlockedApi28Test {
 
     @Suppress("DEPRECATION")
     @Test
-    fun `mic blocked when app ops is ignored on API 28`() = runTest {
+    fun `mic unknown when app ops is ignored on API 28`() = runTest {
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
 
         val appOps = mock<AppOpsManager>().apply {
@@ -252,12 +317,12 @@ class AppOpsBlockedApi28Test {
 
         val repo = SystemSensorRepository(context)
         val status = repo.observeSensor(SensorType.MICROPHONE).first()
-        assertEquals(SensorStatus.Blocked, status)
+        assertEquals(SensorStatus.Unknown, status)
     }
 
     @Suppress("DEPRECATION")
     @Test
-    fun `camera blocked when app ops is ignored on API 28`() = runTest {
+    fun `camera unknown when app ops is ignored on API 28`() = runTest {
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.CAMERA)
 
         val appOps = mock<AppOpsManager>().apply {
@@ -276,7 +341,7 @@ class AppOpsBlockedApi28Test {
 
         val repo = SystemSensorRepository(context)
         val status = repo.observeSensor(SensorType.CAMERA).first()
-        assertEquals(SensorStatus.Blocked, status)
+        assertEquals(SensorStatus.Unknown, status)
     }
 
     @Suppress("DEPRECATION")

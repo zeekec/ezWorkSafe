@@ -117,6 +117,7 @@ app/src/main/java/com/ezworksafe/
 - Camera/mic are foreground-only snapshot (no system callbacks, no polling): `observeMicStatus()` and `observeCameraStatus()` take a single snapshot via `emitState()` on flow creation. When backgrounded, `WhileSubscribed(5_000)` stops collection. State updates only happen on `ON_RESUME` via `refresh()` → `flatMapLatest` re-subscription. No `AvailabilityCallback` or `AudioRecordingCallback` is registered — they were removed to avoid spontaneous state changes.
 - Some `BroadcastReceiver` actions restricted since Android 8+
 - **Android 16 AppOps limitation**: `checkOpNoThrow()` returns `MODE_IGNORED` for background processes regardless of actual privacy toggle state. This is server-side enforced with no client-side workaround. Mic/Cam privacy toggle changes are NOT detectable from background — the widget's right section (Mic/Cam) shows stale state until the user opens the app.
+- **Mic/Cam status semantics**: `MODE_IGNORED`, `MODE_ERRORED`, and a caught `SecurityException` are app-specific or indeterminate. `Blocked` is reserved for device-wide restrictions (radio off or a verified system block); indeterminate results are shown as `Unknown`.
 - **Widget dual-path architecture**: Glance `AppWidget` provides initial render (via WorkManager, ~45s delay). Real-time updates use direct `RemoteViews` push from `MonitoringService.pushWidgetUpdate()`, bypassing Glance entirely. See `app/src/main/res/layout/widget_sensor_status.xml` for the RemoteViews layout.
 - **Widget sections**: Left section (WiFi/BT) updates in real-time via system broadcasts. Right section (Mic/Cam+timestamp) only reflects state from the last foreground refresh. The divider visually separates the two.
 - **Notification "Refresh" action**: The foreground notification includes a "Refresh" button that opens `MainActivity`. The activity's `ON_RESUME` handler calls `refreshSensorFlows()` → `repository.refresh()`, which increments `refreshTrigger` causing all sensor flows to re-emit via `flatMapLatest`. This brings Mic/Cam state up to date.
@@ -172,7 +173,7 @@ See [docs/PLAN.md](docs/PLAN.md) for the full implementation breakdown.
 ### Test patterns by layer
 | Layer | Pattern | Config |
 |-------|---------|--------|
-| **Repository** (`SystemSensorRepositoryFlowsTest` + `AppOpsBlockedTest` + `AppOpsBlockedApi28Test`) | Robolectric + real system services via `shadowOf()` — sets WifiManager state, grants permissions, mocks AppOps | `@Config` per class: `[O_MR1]`, `[Q]`, `[P]` for API-level variation |
+| **Repository** (`SystemSensorRepositoryFlowsTest` + `AppOpsBlockedTest` + `AppOpsBlockedApi27Test` + `AppOpsBlockedApi28Test`) | Robolectric + real system services via `shadowOf()` — sets WifiManager state, grants permissions, mocks AppOps | `@Config` per class: `[O_MR1]`, `[Q]`, `[P]` for API-level variation |
 | **Repository** (`SensorRepositoryTest`) | Plain JUnit with `mock(Context)` — tests `isOpBlocked()` and `FakeSensorRepository` | No Robolectric |
 | **ViewModel** | `FakeSensorRepository` injected via mock `EzWorkSafeApp` | No Robolectric |
 | **Service** | `Robolectric.buildService(MonitoringService::class.java)` — notification contents only; flow observation tested via Repository tests | `@Config(application = EzWorkSafeApp::class)` |

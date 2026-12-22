@@ -6,6 +6,7 @@ package com.ezworksafe.data.model
 private val ACTIVE_COLOR = 0xFF4CAF50.toInt()
 private val DENIED_COLOR = 0xFFF44336.toInt()
 private val BLOCKED_COLOR = 0xFFFF9800.toInt()
+private val UNKNOWN_COLOR = 0xFF78909C.toInt()
 private val UNAVAILABLE_COLOR = 0xFF616161.toInt()
 
 /**
@@ -25,8 +26,11 @@ sealed class SensorStatus(
     /** Runtime permission not granted by the user. */
     data object Denied : SensorStatus("Denied", DENIED_COLOR)
 
-    /** Permission granted but system privacy toggle blocks access. */
+    /** Device-wide restriction, such as a disabled radio or a verified system privacy block. */
     data object Blocked : SensorStatus("Blocked", BLOCKED_COLOR)
+
+    /** Access could not be determined; do not claim either allowed or blocked. */
+    data object Unknown : SensorStatus("Unknown", UNKNOWN_COLOR)
 
     /** Sensor hardware or system service not available on this device. */
     data object Unavailable : SensorStatus("Unavailable", UNAVAILABLE_COLOR)
