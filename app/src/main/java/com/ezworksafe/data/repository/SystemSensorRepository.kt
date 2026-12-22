@@ -16,6 +16,7 @@ import android.hardware.camera2.CameraManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Process
+import android.util.Log
 import androidx.core.content.ContextCompat
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
@@ -39,6 +40,10 @@ import kotlinx.coroutines.flow.flatMapLatest
  * not *usage* (is another app currently using it?). See [SensorStatus.Active].
  */
 class SystemSensorRepository(private val context: Context) : SensorRepository {
+
+    private companion object {
+        const val TAG = "SystemSensorRepository"
+    }
 
     /** Incremented on each [refresh] to trigger re-subscription via [flatMapLatest]. */
     private val refreshTrigger = MutableStateFlow(0)
@@ -163,26 +168,40 @@ class SystemSensorRepository(private val context: Context) : SensorRepository {
         awaitClose { context.unregisterReceiver(receiver) }
     }
 
+    private enum class AppOpAccess {
+        ALLOWED,
+        RESTRICTED,
+        INDETERMINATE
+    }
+
     /**
-     * Checks whether an AppOp is blocked by the system privacy toggle.
+     * Checks the AppOp for this app.
      *
      * Uses [AppOpsManager.unsafeCheckOpNoThrow] on API 29+ and the deprecated
-     * [AppOpsManager.checkOpNoThrow] on API 19-28. Returns `false` below API 28
-     * where AppOps is not available.
+     * [AppOpsManager.checkOpNoThrow] on API 19-28.
+     *
+     * A [AppOpAccess.RESTRICTED] result applies to this app and does not prove a
+     * device-wide block. Errors and unknown modes are [AppOpAccess.INDETERMINATE].
      */
     @Suppress("DEPRECATION")
-    private fun isAppOpBlocked(opStr: String): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
+    private fun checkAppOp(opStr: String): AppOpAccess {
         return try {
-            val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+            val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager
+                ?: return AppOpAccess.INDETERMINATE
             val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 appOps.unsafeCheckOpNoThrow(opStr, Process.myUid(), context.packageName)
             } else {
                 appOps.checkOpNoThrow(opStr, Process.myUid(), context.packageName)
             }
-            isOpBlocked(result)
-        } catch (_: SecurityException) {
-            false
+            when {
+                result == AppOpsManager.MODE_ALLOWED ||
+                    result == AppOpsManager.MODE_DEFAULT -> AppOpAccess.ALLOWED
+                isOpBlocked(result) -> AppOpAccess.RESTRICTED
+                else -> AppOpAccess.INDETERMINATE
+            }
+        } catch (e: SecurityException) {
+            Log.w(TAG, "AppOps check failed for $opStr", e)
+            AppOpAccess.INDETERMINATE
         }
     }
 
@@ -204,11 +223,8 @@ class SystemSensorRepository(private val context: Context) : SensorRepository {
                 trySend(SensorStatus.Denied)
                 return
             }
-            if (isAppOpBlocked(AppOpsManager.OPSTR_RECORD_AUDIO)) {
-                trySend(SensorStatus.Blocked)
-                return
-            }
-            trySend(SensorStatus.Active)
+            val access = checkAppOp(AppOpsManager.OPSTR_RECORD_AUDIO)
+            trySend(if (access == AppOpAccess.ALLOWED) SensorStatus.Active else SensorStatus.Unknown)
         }
 
         emitState()
@@ -239,8 +255,8 @@ class SystemSensorRepository(private val context: Context) : SensorRepository {
                 trySend(SensorStatus.Denied)
                 return
             }
-            if (isAppOpBlocked(AppOpsManager.OPSTR_CAMERA)) {
-                trySend(SensorStatus.Blocked)
+            if (checkAppOp(AppOpsManager.OPSTR_CAMERA) != AppOpAccess.ALLOWED) {
+                trySend(SensorStatus.Unknown)
                 return
             }
             try {
@@ -250,8 +266,9 @@ class SystemSensorRepository(private val context: Context) : SensorRepository {
                     return
                 }
                 trySend(SensorStatus.Active)
-            } catch (_: SecurityException) {
-                trySend(SensorStatus.Blocked)
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Camera access check failed", e)
+                trySend(SensorStatus.Unknown)
             } catch (_: CameraAccessException) {
                 trySend(SensorStatus.Unavailable)
             }

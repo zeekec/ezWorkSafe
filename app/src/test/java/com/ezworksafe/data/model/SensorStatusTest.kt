@@ -34,6 +34,12 @@ class SensorStatusTest {
     }
 
     @Test
+    fun `unknown displays neutral label`() {
+        assertEquals("Unknown", SensorStatus.Unknown.label)
+        assertEquals(0xFF78909C.toInt(), SensorStatus.Unknown.color)
+    }
+
+    @Test
     fun `sensor type enum has four values with display and short names`() {
         val values = SensorType.values()
         assertEquals(4, values.size)

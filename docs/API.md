@@ -292,8 +292,9 @@ links to official documentation.
 |-------|---------|-------|
 | `Active` | Sensor is enabled (WiFi/BT) or permission + AppOps both allow access (Mic/Cam) | Green `0xFF4CAF50` |
 | `Denied` | Runtime permission not granted | Red `0xFFF44336` |
-| `Blocked` | Hardware off (WiFi/BT) or privacy toggle blocks access (Mic/Cam) | Orange `0xFFFF9800` |
-| `Unavailable` | Hardware missing, service null, or API level too low | Dark gray `0xFF616161` |
+| `Blocked` | Device-wide restriction: radio off (WiFi/BT) or a verified system block (Mic/Cam) | Orange `0xFFFF9800` |
+| `Unknown` | Access could not be determined: AppOps error, `SecurityException`, or an app-specific restriction without device-wide proof | Blue gray `0xFF78909C` |
+| `Unavailable` | Hardware missing or system service unavailable | Dark gray `0xFF616161` |
 
 **File:** `data/model/SensorStatus.kt`
 
@@ -336,7 +337,7 @@ interface SensorRepository {
 | Resource | File | Purpose |
 |----------|------|---------|
 | `Theme.EzWorkSafe` | `res/values/themes.xml` | Base theme extending `Theme.Material.Light.NoActionBar` |
-| Status colors | `data/model/SensorStatus.kt` | Color tokens baked into sealed class (`Active`, `Denied`, `Blocked`, `Unavailable`) |
+| Status colors | `data/model/SensorStatus.kt` | Color tokens baked into sealed class (`Active`, `Denied`, `Blocked`, `Unknown`, `Unavailable`) |
 | Dynamic color | `EzWorkSafeTheme.kt` | Android 12+ dynamic color via `dynamicLightColorScheme` / `dynamicDarkColorScheme` |
 | `MaterialTheme` | `EzWorkSafeTheme.kt` | Compose Material3 theme wrapper |
 | **Compose Docs** | https://developer.android.com/jetpack/compose/theming | |

@@ -143,6 +143,14 @@ class StatusDashboardE2eTest {
     }
 
     @Test
+    fun microphone_shows_unknown() {
+        fakeRepo.setStatus(SensorType.MICROPHONE, SensorStatus.Unknown)
+        waitForAssertion {
+            composeRule.onNode(hasText("Unknown") and hasAnySibling(hasText("Microphone"))).assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun microphone_shows_denied() {
         fakeRepo.setStatus(SensorType.MICROPHONE, SensorStatus.Denied)
         waitForAssertion {

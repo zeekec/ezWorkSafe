@@ -40,45 +40,45 @@ class QuickSettingsToggleE2eTest {
     }
 
     @Test
-    fun micShowsBlockedWhenQuickSettingsToggleIsEnabled() {
+    fun micShowsUnknownWhenQuickSettingsToggleIsEnabled() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA)
 
         ensureMicActive()
-        ensureMicBlocked()
+        ensureMicUnknown()
     }
 
     @Test
     fun micRestoresToActiveWhenQuickSettingsToggleIsDisabled() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA)
 
-        ensureMicBlocked()
+        ensureMicUnknown()
         ensureMicActive()
     }
 
     @Test
-    fun camShowsBlockedWhenQuickSettingsToggleIsEnabled() {
+    fun camShowsUnknownWhenQuickSettingsToggleIsEnabled() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA)
 
         ensureCamActive()
-        ensureCamBlocked()
+        ensureCamUnknown()
     }
 
     @Test
     fun camRestoresToActiveWhenQuickSettingsToggleIsDisabled() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA)
 
-        ensureCamBlocked()
+        ensureCamUnknown()
         ensureCamActive()
     }
 
     @Test
-    fun micShowsBlockedViaPollingWhenQSToggled() {
+    fun micShowsUnknownViaPollingWhenQSToggled() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA)
 
         ensureMicActive()
         executeShell("cmd sensor_privacy enable 0 microphone")
         composeRule.waitUntil(6000) {
-            composeRule.onAllNodesWithText("Blocked").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Unknown").fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -86,7 +86,7 @@ class QuickSettingsToggleE2eTest {
     fun micRestoresToActiveViaPollingWhenQSToggled() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA)
 
-        ensureMicBlocked()
+        ensureMicUnknown()
         executeShell("cmd sensor_privacy disable 0 microphone")
         composeRule.waitUntil(6000) {
             composeRule.onAllNodesWithText("Active").fetchSemanticsNodes().isNotEmpty()
@@ -94,13 +94,13 @@ class QuickSettingsToggleE2eTest {
     }
 
     @Test
-    fun camShowsBlockedViaPollingWhenQSToggled() {
+    fun camShowsUnknownViaPollingWhenQSToggled() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA)
 
         ensureCamActive()
         executeShell("cmd sensor_privacy enable 0 camera")
         composeRule.waitUntil(6000) {
-            composeRule.onAllNodesWithText("Blocked").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Unknown").fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -108,7 +108,7 @@ class QuickSettingsToggleE2eTest {
     fun camRestoresToActiveViaPollingWhenQSToggled() {
         assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA)
 
-        ensureCamBlocked()
+        ensureCamUnknown()
         executeShell("cmd sensor_privacy disable 0 camera")
         composeRule.waitUntil(6000) {
             composeRule.onAllNodesWithText("Active").fetchSemanticsNodes().isNotEmpty()
@@ -123,11 +123,11 @@ class QuickSettingsToggleE2eTest {
         }
     }
 
-    private fun ensureMicBlocked() {
+    private fun ensureMicUnknown() {
         executeShell("cmd sensor_privacy enable 0 microphone")
         cycleActivityLifecycle()
         composeRule.waitUntil(5000) {
-            composeRule.onAllNodesWithText("Blocked").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Unknown").fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -139,11 +139,11 @@ class QuickSettingsToggleE2eTest {
         }
     }
 
-    private fun ensureCamBlocked() {
+    private fun ensureCamUnknown() {
         executeShell("cmd sensor_privacy enable 0 camera")
         cycleActivityLifecycle()
         composeRule.waitUntil(5000) {
-            composeRule.onAllNodesWithText("Blocked").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Unknown").fetchSemanticsNodes().isNotEmpty()
         }
     }
 
