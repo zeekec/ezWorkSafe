@@ -44,10 +44,21 @@ fun git(vararg args: String): String? =
         }
     }
 
-// Returns (versionName, versionCode). Kept as a function because top-level
-// vals in a .gradle.kts script compile to class properties, which cannot be
-// assigned conditionally.
+// Returns (versionName, versionCode), preferring explicit -P overrides when
+// supplied (CI passes them from the release tag). Kept as functions because
+// top-level vals in a .gradle.kts script compile to class properties, which
+// cannot be assigned conditionally.
 fun resolveAppVersion(): Pair<String, Int> {
+    val overrideName = providers.gradleProperty("versionName").orNull
+    val overrideCode = providers.gradleProperty("versionCode").orNull?.let { raw ->
+        raw.toIntOrNull()?.takeIf { it > 0 }
+            ?: error("versionCode must be a positive integer, but was '$raw'")
+    }
+    val (gitName, gitCode) = resolveGitVersion()
+    return (overrideName ?: gitName) to (overrideCode ?: gitCode)
+}
+
+fun resolveGitVersion(): Pair<String, Int> {
     val tag = git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*")
     if (tag == null) {
         logger.warn(
