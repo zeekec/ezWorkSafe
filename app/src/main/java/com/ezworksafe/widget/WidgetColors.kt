@@ -3,18 +3,35 @@
 
 package com.ezworksafe.widget
 
-import androidx.compose.ui.graphics.Color as ComposeColor
+import android.content.Context
+import androidx.compose.ui.graphics.Color
+import com.ezworksafe.R
 
-/** Dark theme widget colors. [Int] values used by [RemoteViews], [ComposeColor] for Glance. */
+/**
+ * Widget palette resolved from `res/values/colors.xml`.
+ *
+ * The XML file is the single source of truth because the RemoteViews layouts reference
+ * the same colors directly.
+ */
+data class WidgetColors(
+    val bgDark: Int,
+    val bgRight: Int,
+    val border: Int,
+    val accent: Int,
+    val labelText: Int
+) {
+    val bgDarkColor: Color get() = Color(bgDark)
+    val borderColor: Color get() = Color(border)
+    val accentColor: Color get() = Color(accent)
+    val labelTextColor: Color get() = Color(labelText)
 
-val widgetBgDark = 0xFF1A1A2E.toInt()
-val widgetBgRight = 0xFF1E1E35.toInt()
-val widgetBorder = 0xFF333355.toInt()
-val widgetAccent = 0xFF5555AA.toInt()
-val widgetLabelText = 0xFFAAAAAA.toInt()
-
-val widgetBgDarkColor = ComposeColor(widgetBgDark)
-val widgetBgRightColor = ComposeColor(widgetBgRight)
-val widgetBorderColor = ComposeColor(widgetBorder)
-val widgetAccentColor = ComposeColor(widgetAccent)
-val widgetLabelTextColor = ComposeColor(widgetLabelText)
+    companion object {
+        fun from(context: Context): WidgetColors = WidgetColors(
+            bgDark = context.getColor(R.color.widget_bg_dark),
+            bgRight = context.getColor(R.color.widget_bg_right),
+            border = context.getColor(R.color.widget_border),
+            accent = context.getColor(R.color.widget_accent),
+            labelText = context.getColor(R.color.widget_label)
+        )
+    }
+}
