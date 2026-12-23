@@ -10,13 +10,33 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.Lifecycle
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
-import org.junit.Ignore
+import org.junit.Assume
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
+import org.junit.runners.model.Statement
 
-@Ignore("pm revoke kills the app process by design — Android enforces permission revocation by killing the running process. The instrumentation dies before any assertions can run. This is fundamental Android security behavior, not a testing or API-level issue.")
 class PermissionRefreshE2eTest {
+
+    /**
+     * Skips before [permissionRule] / [composeRule] evaluate.
+     *
+     * `pm revoke` kills the app process by design, so the instrumentation would die
+     * before assertions. A runtime assumption keeps this out of the JUnit XML as a
+     * `null` failure, unlike class-level `@Ignore` on Android 17.
+     */
+    private val skipRule = TestRule { base, _ ->
+        object : Statement() {
+            override fun evaluate() {
+                Assume.assumeTrue(
+                    "pm revoke kills the app process by design; cannot run under instrumentation",
+                    false
+                )
+                base.evaluate()
+            }
+        }
+    }
 
     private val permissionRule = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         GrantPermissionRule.grant(
@@ -35,7 +55,8 @@ class PermissionRefreshE2eTest {
 
     @get:Rule
     val ruleChain: RuleChain = RuleChain
-        .outerRule(permissionRule)
+        .outerRule(skipRule)
+        .around(permissionRule)
         .around(composeRule)
 
     @Test

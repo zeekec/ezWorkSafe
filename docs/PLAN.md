@@ -62,7 +62,7 @@ app/src/androidTest/
     │   └── MonitoringServiceNotificationE2eTest.kt
     ├── ui/view/
     │   ├── StatusDashboardE2eTest.kt
-    │   ├── PermissionRefreshE2eTest.kt   # @Ignored (API 36 shell restriction)
+    │   ├── PermissionRefreshE2eTest.kt   # runtime-skipped (pm revoke kills the process)
     │   ├── QuickSettingsToggleE2eTest.kt
     │   └── EzWorkSafeThemeTest.kt
     ├── data/repository/
