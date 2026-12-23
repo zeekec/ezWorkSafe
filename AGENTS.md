@@ -178,7 +178,8 @@ app/src/main/java/com/ezworksafe/
   updates use direct `RemoteViews` push from `MonitoringService.pushWidgetUpdate()`, bypassing Glance entirely. See
   `app/src/main/res/layout/widget_sensor_status.xml` for the RemoteViews layout.
 - **Widget previews**: both widgets override `providePreview` with neutral `Unknown` statuses; `EzWorkSafeApp` publishes
-  generated previews on Android 15+ (rate-limited), and `widget_info_*` declares `previewLayout` for Android 12+.
+  generated previews on Android 15+ for the home-screen category (rate-limited), and `widget_info_*` declares
+  `previewLayout` for Android 12+.
   Android 11 and lower have no `previewImage` fallback.
 - **Widget sections**: Left section (WiFi/BT) updates in real-time via system broadcasts. Right section
   (Mic/Cam+timestamp) only reflects state from the last foreground refresh. The divider visually separates the two.
