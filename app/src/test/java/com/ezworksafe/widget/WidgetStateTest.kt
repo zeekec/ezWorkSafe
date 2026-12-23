@@ -18,7 +18,7 @@ class WidgetStateTest {
 
     @Test
     fun `default snapshot is Unavailable for all sensors with zero timestamp`() {
-        val snapshot = WidgetState.snapshot
+        val snapshot = defaultWidgetSnapshot()
         assertEquals(4, snapshot.statuses.size)
         SensorType.entries.forEach { type ->
             assertEquals(SensorStatus.Unavailable, snapshot.statuses[type])
