@@ -114,7 +114,7 @@ links to official documentation.
 | `ActivityResultContracts.RequestMultiplePermissions()` | `MainActivity.kt` | Contract for requesting multiple runtime permissions |
 | **Docs** | https://developer.android.com/jetpack/androidx/releases/activity | |
 
-### 3.2 Compose UI (`androidx.compose.ui:ui` via BOM `2026.05.00`)
+### 3.2 Compose UI (`androidx.compose.ui:ui` via BOM `2026.12.00`)
 | APIs used | `Modifier`, `fillMaxSize`, `background`, `padding`, `size`, `width`, `weight`, `clip`, `draw.clip`, `graphics.Color`, `foundation.background`, `foundation.shape.CircleShape`, `foundation.shape.RoundedCornerShape`, `foundation.layout.*` |
 |-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Used in** | `StatusDashboard.kt` |
@@ -128,15 +128,15 @@ links to official documentation.
 | **Purpose** | Material Design 3 components: cards, surfaces, typography, dynamic color (Android 12+) |
 | **Docs** | https://developer.android.com/jetpack/compose/material3 |
 
-### 3.4 Lifecycle (`androidx.lifecycle:lifecycle-*-2.10.0`)
-| Artifacts | `lifecycle-runtime-ktx:2.10.0`, `lifecycle-viewmodel-compose:2.10.0`, `lifecycle-runtime-compose:2.10.0` |
+### 3.4 Lifecycle (`androidx.lifecycle:lifecycle-*-2.11.0`)
+| Artifacts | `lifecycle-runtime-ktx:2.11.0`, `lifecycle-viewmodel-compose:2.11.0`, `lifecycle-runtime-compose:2.11.0` |
 |-----------|-------------------------------------------------------------------------------------------------------|
 | **APIs used** | `AndroidViewModel`, `viewModelScope`, `viewModel()` (compose function), `ViewModelProvider` |
 | **Used in** | `SensorViewModel.kt`, `MainActivity.kt` |
 | **Purpose** | ViewModel with lifecycle-scoped coroutines, Compose integration for ViewModel resolution |
 | **Docs** | https://developer.android.com/jetpack/androidx/releases/lifecycle |
 
-### 3.5 Core KTX (`androidx.core:core-ktx:1.18.0`)
+### 3.5 Core KTX (`androidx.core:core-ktx:1.19.1`)
 | API | Used in | Purpose |
 |-----|---------|---------|
 | `ContextCompat.startForegroundService()` | `MainActivity.kt` | Start foreground service with backward compatibility |
@@ -241,8 +241,8 @@ links to official documentation.
 
 | Plugin | Version | Purpose |
 |--------|---------|---------|
-| `com.android.application` | 9.4.1 | Android app build (AGP — Android Gradle Plugin) |
-| `org.jetbrains.kotlin.plugin.compose` | 2.4.20 | Kotlin Compose compiler plugin (replaces `composeOptions { kotlinCompilerExtensionVersion }`) |
+| `com.android.application` | 9.5.3 | Android app build (AGP — Android Gradle Plugin) |
+| `org.jetbrains.kotlin.plugin.compose` | 2.4.21 | Kotlin Compose compiler plugin (replaces `composeOptions { kotlinCompilerExtensionVersion }`) |
 
 | Config | Value |
 |--------|-------|
@@ -267,7 +267,7 @@ links to official documentation.
 | **Purpose** | Unit test framework — test structure, assertions, rules |
 | **Docs** | https://junit.org/junit4/ |
 
-### 8.2 Mockito (`mockito-core:5.23.0`, `mockito-kotlin:6.3.0`)
+### 8.2 Mockito (`mockito-core:5.25.0`, `mockito-kotlin:6.4.0`)
 | APIs used | `mock()`, `doReturn`, `on { }` (Mockito Kotlin DSL) |
 |-----------|------------------------------------------------------|
 | **Used in** | `SensorViewModelTest.kt`, `SensorRepositoryTest.kt` |
