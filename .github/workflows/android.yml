@@ -15,8 +15,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      HAS_KEYSTORE: ${{ secrets.KEYSTORE_B64 != '' }}
+      HAS_CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
 
     steps:
       - uses: actions/checkout@v7
@@ -39,11 +39,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v6.5.0
 
       - name: Decode keystore
-        if: env.KEYSTORE_B64 != ''
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: echo "$KEYSTORE_B64" | base64 -d > release.keystore
 
       - name: Create keystore.properties
-        if: env.KEYSTORE_B64 != ''
+        if: env.HAS_KEYSTORE == 'true'
         env:
           KEYSTORE_PROPS_B64: ${{ secrets.KEYSTORE_PROPERTIES_B64 }}
         run: echo "$KEYSTORE_PROPS_B64" | base64 -d > keystore.properties
@@ -58,18 +60,18 @@ jobs:
         run: ./gradlew test
 
       - name: Build release APK
-        if: env.KEYSTORE_B64 != ''
+        if: env.HAS_KEYSTORE == 'true'
         run: ./gradlew assembleRelease
 
       - name: Upload release APK
-        if: success() && env.KEYSTORE_B64 != ''
+        if: success() && env.HAS_KEYSTORE == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: ezWorkSafe-release
           path: app/build/outputs/apk/release/*.apk
 
       - name: Upload test results to Codecov
-        if: env.CODECOV_TOKEN != ''
+        if: env.HAS_CODECOV_TOKEN == 'true'
         uses: codecov/test-results-action@v1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -84,7 +86,7 @@ jobs:
           path: app/build/reports/coverage/**/*
 
       - name: Upload to Codecov
-        if: env.CODECOV_TOKEN != ''
+        if: env.HAS_CODECOV_TOKEN == 'true'
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
