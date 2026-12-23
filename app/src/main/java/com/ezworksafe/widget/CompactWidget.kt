@@ -57,11 +57,12 @@ class CompactWidget : GlanceAppWidget() {
 
 @Composable
 private fun CompactContent(statuses: Map<SensorType, SensorStatus>) {
+    val colors = WidgetColors.from(LocalContext.current)
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .padding(4.dp)
-            .background(ColorProvider(widgetBgDarkColor))
+            .background(ColorProvider(colors.bgDarkColor))
             .clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -74,19 +75,21 @@ private fun CompactContent(statuses: Map<SensorType, SensorStatus>) {
             CompactCell(
                 nameRes = SensorType.WIFI.shortNameRes(),
                 status = statuses[SensorType.WIFI] ?: SensorStatus.Unavailable,
-                modifier = GlanceModifier.defaultWeight()
+                modifier = GlanceModifier.defaultWeight(),
+                labelColor = colors.labelTextColor
             )
             CompactCell(
                 nameRes = SensorType.BLUETOOTH.shortNameRes(),
                 status = statuses[SensorType.BLUETOOTH] ?: SensorStatus.Unavailable,
-                modifier = GlanceModifier.defaultWeight()
+                modifier = GlanceModifier.defaultWeight(),
+                labelColor = colors.labelTextColor
             )
         }
         Box(
             modifier = GlanceModifier
                 .fillMaxWidth()
                 .height(2.dp)
-                .background(ColorProvider(widgetAccentColor))
+                .background(ColorProvider(colors.accentColor))
         ) { }
         Row(
             modifier = GlanceModifier
@@ -97,19 +100,26 @@ private fun CompactContent(statuses: Map<SensorType, SensorStatus>) {
             CompactCell(
                 nameRes = SensorType.MICROPHONE.shortNameRes(),
                 status = statuses[SensorType.MICROPHONE] ?: SensorStatus.Unavailable,
-                modifier = GlanceModifier.defaultWeight()
+                modifier = GlanceModifier.defaultWeight(),
+                labelColor = colors.labelTextColor
             )
             CompactCell(
                 nameRes = SensorType.CAMERA.shortNameRes(),
                 status = statuses[SensorType.CAMERA] ?: SensorStatus.Unavailable,
-                modifier = GlanceModifier.defaultWeight()
+                modifier = GlanceModifier.defaultWeight(),
+                labelColor = colors.labelTextColor
             )
         }
     }
 }
 
 @Composable
-private fun CompactCell(nameRes: Int, status: SensorStatus, modifier: GlanceModifier) {
+private fun CompactCell(
+    nameRes: Int,
+    status: SensorStatus,
+    modifier: GlanceModifier,
+    labelColor: ComposeColor
+) {
     val context = LocalContext.current
     Column(
         modifier = modifier.padding(horizontal = 2.dp),
@@ -124,7 +134,7 @@ private fun CompactCell(nameRes: Int, status: SensorStatus, modifier: GlanceModi
         Text(
             text = context.getString(nameRes),
             style = TextStyle(
-                color = ColorProvider(widgetLabelTextColor),
+                color = ColorProvider(labelColor),
                 fontSize = 9.sp
             )
         )

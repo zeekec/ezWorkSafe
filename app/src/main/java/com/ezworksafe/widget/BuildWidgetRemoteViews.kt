@@ -38,20 +38,21 @@ internal fun buildWidgetRemoteViews(
         SensorType.CAMERA to Pair(R.id.dot_cam, R.id.status_cam),
     )
 
+    val colors = WidgetColors.from(context)
     val views = RemoteViews(context.packageName, R.layout.widget_sensor_status)
-    views.setInt(R.id.widget_root, "setBackgroundColor", widgetBgDark)
-    views.setInt(R.id.left_section, "setBackgroundColor", widgetBgDark)
-    views.setInt(R.id.right_section, "setBackgroundColor", widgetBgRight)
+    views.setInt(R.id.widget_root, "setBackgroundColor", colors.bgDark)
+    views.setInt(R.id.left_section, "setBackgroundColor", colors.bgDark)
+    views.setInt(R.id.right_section, "setBackgroundColor", colors.bgRight)
     statuses.forEach { (type, status) ->
         val (dotId, statusId) = cellMap[type] ?: return@forEach
         views.setInt(dotId, "setBackgroundColor", status.color)
         views.setTextColor(statusId, status.color)
         views.setTextViewText(statusId, context.getString(status.labelRes()))
     }
-    views.setTextColor(R.id.label_wifi, widgetLabelText)
-    views.setTextColor(R.id.label_bt, widgetLabelText)
-    views.setTextColor(R.id.label_mic, widgetLabelText)
-    views.setTextColor(R.id.label_cam, widgetLabelText)
+    views.setTextColor(R.id.label_wifi, colors.labelText)
+    views.setTextColor(R.id.label_bt, colors.labelText)
+    views.setTextColor(R.id.label_mic, colors.labelText)
+    views.setTextColor(R.id.label_cam, colors.labelText)
     views.setTextViewText(
         R.id.last_updated,
         if (lastRefreshTime == 0L) {
@@ -63,7 +64,7 @@ internal fun buildWidgetRemoteViews(
             )
         }
     )
-    views.setTextColor(R.id.last_updated, widgetLabelText)
+    views.setTextColor(R.id.last_updated, colors.labelText)
     if (openAppIntent != null) {
         views.setOnClickPendingIntent(R.id.widget_root, openAppIntent)
     }

@@ -64,11 +64,12 @@ class SensorWidget : GlanceAppWidget() {
 
 @Composable
 private fun WidgetContent(statuses: Map<SensorType, SensorStatus>) {
+    val colors = WidgetColors.from(LocalContext.current)
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .padding(8.dp)
-            .background(ColorProvider(widgetBgDarkColor))
+            .background(ColorProvider(colors.bgDarkColor))
             .clickable(actionStartActivity<MainActivity>()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -86,13 +87,14 @@ private fun WidgetContent(statuses: Map<SensorType, SensorStatus>) {
                     SensorCell(
                         nameRes = type.shortNameRes(),
                         status = status,
-                        modifier = GlanceModifier.defaultWeight()
+                        modifier = GlanceModifier.defaultWeight(),
+                        labelColor = colors.labelTextColor
                     )
                     if (index < wifiBtList.lastIndex) {
                         Box(
                             modifier = GlanceModifier
                                 .size(1.dp, 30.dp)
-                                .background(ColorProvider(widgetBorderColor))
+                                .background(ColorProvider(colors.borderColor))
                         ) { }
                     }
                 }
@@ -101,7 +103,7 @@ private fun WidgetContent(statuses: Map<SensorType, SensorStatus>) {
             Box(
                 modifier = GlanceModifier
                     .size(2.dp, 40.dp)
-                    .background(ColorProvider(widgetAccentColor))
+                    .background(ColorProvider(colors.accentColor))
             ) { }
 
             Box(
@@ -118,13 +120,14 @@ private fun WidgetContent(statuses: Map<SensorType, SensorStatus>) {
                         SensorCell(
                             nameRes = type.shortNameRes(),
                             status = status,
-                            modifier = GlanceModifier.defaultWeight()
+                            modifier = GlanceModifier.defaultWeight(),
+                            labelColor = colors.labelTextColor
                         )
                         if (index < micCamList.lastIndex) {
                             Box(
                                 modifier = GlanceModifier
                             .size(1.dp, 30.dp)
-                                .background(ColorProvider(widgetBorderColor))
+                                .background(ColorProvider(colors.borderColor))
                         ) { }
                         }
                     }
@@ -135,7 +138,12 @@ private fun WidgetContent(statuses: Map<SensorType, SensorStatus>) {
 }
 
 @Composable
-private fun SensorCell(nameRes: Int, status: SensorStatus, modifier: GlanceModifier) {
+private fun SensorCell(
+    nameRes: Int,
+    status: SensorStatus,
+    modifier: GlanceModifier,
+    labelColor: ComposeColor
+) {
     val context = LocalContext.current
     Column(
         modifier = modifier.padding(horizontal = 2.dp),
@@ -151,7 +159,7 @@ private fun SensorCell(nameRes: Int, status: SensorStatus, modifier: GlanceModif
         Text(
             text = context.getString(nameRes),
             style = TextStyle(
-                color = ColorProvider(widgetLabelTextColor),
+                color = ColorProvider(labelColor),
                 fontSize = 9.sp
             )
         )
