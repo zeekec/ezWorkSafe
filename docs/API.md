@@ -186,7 +186,8 @@ links to official documentation.
 **Docs:**
 - Coroutines guide: https://kotlinlang.org/docs/coroutines-overview.html
 - Flow: https://kotlinlang.org/docs/flow.html
-- callbackFlow: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/callback-flow.html
+- callbackFlow:
+  https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/callback-flow.html
 - stateIn: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/state-in.html
 
 ### 4.2 Kotlinx Coroutines Test (`org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0`)
@@ -254,7 +255,8 @@ links to official documentation.
 
 **Docs:**
 - AGP: https://developer.android.com/build/releases/gradle-plugin
-- Kotlin Compose compiler: https://android.googlesource.com/platform/tools/kotlin/+/refs/heads/main/plugins/compose/ReadMe.md
+- Kotlin Compose compiler:
+  https://android.googlesource.com/platform/tools/kotlin/+/refs/heads/main/plugins/compose/ReadMe.md
 
 ---
 
@@ -320,7 +322,8 @@ interface SensorRepository {
     fun refreshSnapshotSensors()
 }
 ```
-- **Implementation:** `SystemSensorRepository` — uses `callbackFlow` with `BroadcastReceiver` (WiFi/BT) or snapshot `emitState()` (Mic/Cam)
+- **Implementation:** `SystemSensorRepository` — uses `callbackFlow` with `BroadcastReceiver` (WiFi/BT) or snapshot
+  `emitState()` (Mic/Cam)
 - **refresh():** Increments both refresh triggers → `flatMapLatest` restarts all sensor flows
 - **refreshSnapshotSensors():** Increments only the Mic/Cam trigger, leaving WiFi/Bluetooth flows subscribed
 - **File:** `data/repository/SensorRepository.kt`

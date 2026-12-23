@@ -43,15 +43,21 @@ def wrap_list_lines(lines, width):
             paragraph.clear()
             return
         prefix = match.group(1)
-        text = " ".join(
-            [first[len(prefix):].strip()] + [line.strip() for line in paragraph[1:]]
-        )
+        is_quote = prefix.lstrip().startswith(">")
+        if is_quote:
+            continuation = [
+                re.sub(r"^\s*>\s?", "", line).strip()
+                for line in paragraph[1:]
+            ]
+        else:
+            continuation = [line.strip() for line in paragraph[1:]]
+        text = " ".join([first[len(prefix):].strip()] + continuation)
         output.append(
             textwrap.fill(
                 text,
                 width=width,
                 initial_indent=prefix,
-                subsequent_indent=" " * len(prefix),
+                subsequent_indent=prefix if is_quote else " " * len(prefix),
                 break_long_words=False,
                 break_on_hyphens=False,
             )

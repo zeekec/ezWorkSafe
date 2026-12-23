@@ -8,8 +8,7 @@
 [![Min SDK](https://img.shields.io/badge/minSDK-26-brightgreen)](https://developer.android.com/guide/topics/manifest/uses-sdk-element)
 [![Kotlin](https://img.shields.io/badge/kotlin-2.4.21-7A1FA2?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 
-> ⚠️ **Personal project** — intended as a workplace privacy awareness tool, not a
-> security product.
+> ⚠️ **Personal project** — intended as a workplace privacy awareness tool, not a security product.
 
 ezWorkSafe shows you at a glance whether your WiFi, Bluetooth, Microphone, and Camera are accessible on your Android
 device. It's designed for workplace privacy — verify that sensors are blocked when they should be, and know when your
@@ -19,12 +18,11 @@ Everything runs on-device. No data ever leaves your phone.
 
 ## Features
 
-- **Real-time status dashboard** — open the app to see all four sensors at once;
-  WiFi/Bluetooth update in real time and mic/camera state refreshes every 2 seconds
-- **Home screen widgets** — two sizes: a bar widget with all sensor states and a
-  compact 1×1 widget with colored dots
-- **Persistent notification** — a discreet foreground notification keeps the
-  service running; tapping it opens the app and refreshes mic/camera state
+- **Real-time status dashboard** — open the app to see all four sensors at once; WiFi/Bluetooth update in real time and
+  mic/camera state refreshes every 2 seconds
+- **Home screen widgets** — two sizes: a bar widget with all sensor states and a compact 1×1 widget with colored dots
+- **Persistent notification** — a discreet foreground notification keeps the service running; tapping it opens the app
+  and refreshes mic/camera state
 - **Dark mode** — automatically adapts to your system theme
 
 ## Screenshots

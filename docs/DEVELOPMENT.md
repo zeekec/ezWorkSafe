@@ -20,7 +20,8 @@ The hook blocks committing `keystore.properties`.
 
 ### Dependency verification
 
-`gradle/verification-metadata.xml` pins SHA-256 checksums for resolved dependencies. After adding or upgrading a dependency, regenerate it:
+`gradle/verification-metadata.xml` pins SHA-256 checksums for resolved dependencies. After adding or upgrading a
+dependency, regenerate it:
 
 ```bash
 ./gradlew --write-verification-metadata sha256 help assembleDebug assembleRelease test lint assembleDebugAndroidTest
@@ -51,11 +52,11 @@ Notes:
   colliding with `v0.1.50`'s code.
 - **Tags must be exactly `vMAJOR.MINOR.PATCH`.** Prerelease or short tags (`v1.2`, `v1.2.3-rc1`) fail the build:
   versionCode cannot encode them monotonically without changing the meaning of already-published codes.
-- **Config cache handles the git lookup correctly.** Gradle tracks the external `git` process as a configuration
-  cache input, so committing invalidates the entry and the `+N` count updates on the next build. Verified: the count
-  advanced `+7` to `+8` across a commit with no extra flags, and the cache is still reused when nothing has changed.
-- Outside a git checkout, or when no `vX.Y.Z` tag is reachable, the version falls back to `0.0.0` / code `1` and logs
-  a warning. In CI this nearly always means `actions/checkout` is missing `fetch-depth: 0`, which fetches **no tags**.
+- **Config cache handles the git lookup correctly.** Gradle tracks the external `git` process as a configuration cache
+  input, so committing invalidates the entry and the `+N` count updates on the next build. Verified: the count advanced
+  `+7` to `+8` across a commit with no extra flags, and the cache is still reused when nothing has changed.
+- Outside a git checkout, or when no `vX.Y.Z` tag is reachable, the version falls back to `0.0.0` / code `1` and logs a
+  warning. In CI this nearly always means `actions/checkout` is missing `fetch-depth: 0`, which fetches **no tags**.
 
 Verify what actually landed in a build with `aapt2 dump badging app/build/outputs/apk/release/*.apk`, or read
 `output-metadata.json` next to the APK.
@@ -68,8 +69,8 @@ is absent).
 Automated releases are **tag-driven** (see `.github/workflows/release.yml`):
 
 1. Push a semver tag prefixed with `v` matching the release, e.g. `git tag v0.2.0 && git push origin v0.2.0`.
-2. CI runs lint + unit tests, builds the signed APK (version stamped from the tag, so it always matches),
-   and creates a GitHub Release with auto-generated notes and the APK attached.
+2. CI runs lint + unit tests, builds the signed APK (version stamped from the tag, so it always matches), and creates a
+   GitHub Release with auto-generated notes and the APK attached.
 
 The release job also passes `-PversionName` / `-PversionCode` explicitly from the tag. Those override the git-derived
 values and are a safety net: if git metadata were ever unavailable on the runner, a tagged release would still be
@@ -157,9 +158,9 @@ When backgrounded, `WhileSubscribed(5_000)` stops collection; state refreshes on
 visible via `refreshSnapshotSensors()` → `flatMapLatest` re-subscription.
 
 A foreground polling loop in `MainActivity` (`repeatOnLifecycle(STARTED)` + `delay(2_000)` +
-`viewModel.refreshSnapshotSensors()`) re-queries Mic/Cam while visible. When the app goes below STARTED, the coroutine cancels immediately — avoiding the
-Android 16 limitation where `checkOpNoThrow()` returns `MODE_IGNORED` for background processes regardless of the actual
-toggle state. This is server-side enforced with no client-side workaround.
+`viewModel.refreshSnapshotSensors()`) re-queries Mic/Cam while visible. When the app goes below STARTED, the coroutine
+cancels immediately — avoiding the Android 16 limitation where `checkOpNoThrow()` returns `MODE_IGNORED` for background
+processes regardless of the actual toggle state. This is server-side enforced with no client-side workaround.
 
 ---
 
@@ -215,15 +216,19 @@ Two home screen widgets:
 
 - **Bar widget** — horizontal bar with two sections:
   - **Left** — WiFi and Bluetooth status (updates in real time via system broadcasts)
-  - **Right** — Microphone and Camera status (reflects last foreground refresh; Android 16 privacy toggles are not detectable from background)
+  - **Right** — Microphone and Camera status (reflects last foreground refresh; Android 16 privacy toggles are not
+    detectable from background)
   - A divider separates the two sections. A timestamp shows when the right section was last refreshed.
-- **Compact widget** — 1×1 square showing colored dots + labels for all four sensors (WiFi, BT, Mic, Cam). No status text or timestamp.
+- **Compact widget** — 1×1 square showing colored dots + labels for all four sensors (WiFi, BT, Mic, Cam). No status
+  text or timestamp.
 
 ### Widget update paths
 
 1. **Initial render** — Glance `AppWidget` via WorkManager (~45s delay)
 2. **Real-time updates** — `MonitoringService.pushWidgetUpdate()` pushes `RemoteViews` directly, bypassing Glance
-3. **On refresh** — tapping "Refresh" in the notification opens `MainActivity`, which triggers `repository.refresh()` → `flatMapLatest` restarts all sensor flows. The service applies `distinctUntilChanged` to the combined snapshot, so unchanged statuses do not rewrite the widgets or notification.
+3. **On refresh** — tapping "Refresh" in the notification opens `MainActivity`, which triggers `repository.refresh()` →
+   `flatMapLatest` restarts all sensor flows. The service applies `distinctUntilChanged` to the combined snapshot, so
+   unchanged statuses do not rewrite the widgets or notification.
 
 ### Known limitation (Android 16)
 
@@ -257,5 +262,5 @@ Run after editing any markdown file to keep line lengths consistent.
 | [widget_spacing.md](widget_spacing.md) | Widget vertical centering deep-dive |
 | [AGENTS.md](../AGENTS.md) | AI agent workflow instructions, build commands, Android gotchas |
 
-Code review, security audit, and TODO findings are tracked as
-[GitHub issues](https://github.com/zeekec/ezWorkSafe/issues) instead of repository documents.
+Code review, security audit, and TODO findings are tracked as [GitHub
+issues](https://github.com/zeekec/ezWorkSafe/issues) instead of repository documents.

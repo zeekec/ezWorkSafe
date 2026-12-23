@@ -77,9 +77,12 @@ LinearLayout (root, gravity="center_vertical", padding=8dp)
 ```
 
 Key details:
-- `left_section` and `right_section` both have `paddingTop=14dp` to balance the `paddingBottom`/`marginBottom`, making both sections the same total height (so they center at the same level in the root)
-- `right_section` is `FrameLayout` with `layout_gravity="bottom|center_horizontal"` on the timestamp, placing it below the sensor content
-- `marginBottom=14dp` on `inner_row` creates space between the sensor content and the timestamp (not `paddingBottom` on the FrameLayout — that doesn't separate children)
+- `left_section` and `right_section` both have `paddingTop=14dp` to balance the `paddingBottom`/`marginBottom`, making
+  both sections the same total height (so they center at the same level in the root)
+- `right_section` is `FrameLayout` with `layout_gravity="bottom|center_horizontal"` on the timestamp, placing it below
+  the sensor content
+- `marginBottom=14dp` on `inner_row` creates space between the sensor content and the timestamp (not `paddingBottom` on
+  the FrameLayout — that doesn't separate children)
 - `left_section` has `paddingBottom=14dp` to match the right section's total height for level centering
 
 ### `SensorWidget.kt` (Stage 1 — Glance Compose)
@@ -110,19 +113,26 @@ Confirmed via `android layout -p` layout dump on Pixel_8_Pro emulator:
 | Status (Active) | y=747 | y=702 (no status visible) |
 | Timestamp (Updated ...) | y=790 | N/A (removed) |
 
-- Stage 3: All labels and status lines are at identical y-positions across left and right sections — vertically centered.
-- Stage 1: Left and right sections were misaligned until timestamp was removed from the Glance layout (now both at y=702).
+- Stage 3: All labels and status lines are at identical y-positions across left and right sections — vertically
+  centered.
+- Stage 1: Left and right sections were misaligned until timestamp was removed from the Glance layout (now both at
+  y=702).
 - Stage 2: Not measured directly, but structurally identical to Stage 3's working centering behavior.
 
 ---
 
 ## Key Learnings
 
-1. **`paddingBottom` on a `FrameLayout` does NOT create space between children** — it extends the content area; children within the content area still occupy the same region. Use `marginBottom` on inner children instead.
+1. **`paddingBottom` on a `FrameLayout` does NOT create space between children** — it extends the content area; children
+   within the content area still occupy the same region. Use `marginBottom` on inner children instead.
 2. **Glance `Box` does not support per-child `align()`** — use `contentAlignment` for all children or nest layouts.
-3. **Widget host allocates more space than content needs** — the launcher gives the widget a full grid cell, which is taller than the ~100dp of actual sensor content. Centering within this tall allocation naturally leaves empty space above and below.
-4. **Sections must match in total height** for `gravity="center_vertical"` to center their content at the same level. Unequal heights cause a vertical offset even when both are centered independently.
-5. **`android layout -p`** is the most reliable way to debug widget layout — it gives exact pixel positions for all visible elements.
+3. **Widget host allocates more space than content needs** — the launcher gives the widget a full grid cell, which is
+   taller than the ~100dp of actual sensor content. Centering within this tall allocation naturally leaves empty space
+   above and below.
+4. **Sections must match in total height** for `gravity="center_vertical"` to center their content at the same level.
+   Unequal heights cause a vertical offset even when both are centered independently.
+5. **`android layout -p`** is the most reliable way to debug widget layout — it gives exact pixel positions for all
+   visible elements.
 
 ---
 
