@@ -35,7 +35,7 @@ class SensorRepositoryTest {
     }
 
     @Test
-    fun `repository exposes four sensor flows`() = runTest {
+    fun `repository exposes wifi, bluetooth, and camera flows`() = runTest {
         val repo = SystemSensorRepository(mockContext)
 
         val wifiStatus = repo.observeSensor(SensorType.WIFI).first()

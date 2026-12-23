@@ -10,12 +10,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
-import android.widget.RemoteViews
 import androidx.test.core.app.ApplicationProvider
 import com.ezworksafe.EzWorkSafeApp
 import com.ezworksafe.R
 import com.ezworksafe.widget.buildWidgetRemoteViews
 import com.ezworksafe.data.model.SensorStatus
+import com.ezworksafe.testutil.actionCount
+import com.ezworksafe.testutil.textFor
 import com.ezworksafe.ui.view.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -40,18 +41,6 @@ class MonitoringServiceTest {
 
     private val ctx: Context = ApplicationProvider.getApplicationContext()
 
-    @Suppress("UNCHECKED_CAST")
-    private fun getActionCount(views: RemoteViews): Int {
-        return try {
-            val actionsField = RemoteViews::class.java.getDeclaredField("mActions")
-            actionsField.isAccessible = true
-            val actions = actionsField.get(views) as? ArrayList<*>
-            actions?.size ?: 0
-        } catch (_: Exception) {
-            -1
-        }
-    }
-
     @Test
     fun `buildWidgetRemoteViews constructs successfully`() {
         val views = buildWidgetRemoteViews(
@@ -66,7 +55,9 @@ class MonitoringServiceTest {
         assertNotNull(views)
         assertEquals(R.layout.widget_sensor_status, views.layoutId)
         assertTrue("RemoteViews should have layout and view property actions",
-            getActionCount(views) >= 15)
+            views.actionCount() >= 15)
+        assertEquals("Active", views.textFor(ctx, R.id.status_wifi)?.toString())
+        assertEquals("Denied", views.textFor(ctx, R.id.status_mic)?.toString())
     }
 
     @Test
@@ -87,7 +78,7 @@ class MonitoringServiceTest {
             assertNotNull(views)
             assertEquals(R.layout.widget_sensor_status, views.layoutId)
             assertTrue("RemoteViews should have layout and view property actions",
-                getActionCount(views) >= 15)
+                views.actionCount() >= 15)
         }
     }
 
@@ -113,7 +104,7 @@ class MonitoringServiceTest {
         assertNotNull(views)
         assertEquals(R.layout.widget_sensor_status, views.layoutId)
         assertTrue("RemoteViews with PendingIntent should have extra action",
-            getActionCount(views) >= 16)
+            views.actionCount() >= 16)
     }
 
     @Test
@@ -131,7 +122,7 @@ class MonitoringServiceTest {
         assertNotNull(views)
         assertEquals(R.layout.widget_sensor_status, views.layoutId)
         assertTrue("RemoteViews without PendingIntent should have base actions",
-            getActionCount(views) >= 15)
+            views.actionCount() >= 15)
     }
 
     @Test

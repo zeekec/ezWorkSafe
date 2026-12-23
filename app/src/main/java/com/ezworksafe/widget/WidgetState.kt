@@ -20,13 +20,15 @@ data class WidgetSnapshot(
  * a status map and timestamp from different updates. [lastRefreshTime] changes only
  * when the service pushes a changed status snapshot.
  */
+internal fun defaultWidgetSnapshot(): WidgetSnapshot = WidgetSnapshot(
+    statuses = SensorType.entries.associateWith { SensorStatus.Unavailable },
+    lastRefreshTime = 0L
+)
+
 object WidgetState {
 
-    private fun defaultStatuses(): Map<SensorType, SensorStatus> =
-        SensorType.entries.associateWith { SensorStatus.Unavailable }
-
     @Volatile
-    private var current = WidgetSnapshot(defaultStatuses(), 0L)
+    private var current = defaultWidgetSnapshot()
 
     /** Coherent read-only view of the latest statuses and timestamp. */
     val snapshot: WidgetSnapshot
@@ -39,6 +41,6 @@ object WidgetState {
 
     /** Restores the initial state. Intended for tests and process initialization. */
     fun reset() {
-        current = WidgetSnapshot(defaultStatuses(), 0L)
+        current = defaultWidgetSnapshot()
     }
 }

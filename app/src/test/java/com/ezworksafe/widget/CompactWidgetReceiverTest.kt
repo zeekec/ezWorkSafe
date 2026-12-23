@@ -9,6 +9,7 @@ import android.os.Build
 import android.widget.RemoteViews
 import androidx.test.core.app.ApplicationProvider
 import com.ezworksafe.R
+import com.ezworksafe.testutil.hasClickHandler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -42,6 +43,8 @@ class CompactWidgetReceiverTest {
         assertNotNull("RemoteViews should not be null", views)
         assertEquals("RemoteViews layout should be widget_compact_initial",
             R.layout.widget_compact_initial, views.layoutId)
+
+        assertTrue("Widget root should have a click handler", views.hasClickHandler(ctx, R.id.widget_root))
     }
 
     @Test
@@ -54,9 +57,10 @@ class CompactWidgetReceiverTest {
 
         val captor: KArgumentCaptor<RemoteViews> = argumentCaptor()
         verify(appWidgetManager, times(3)).updateAppWidget(org.mockito.Mockito.anyInt(), captor.capture())
-        val views = captor.firstValue
-        assertNotNull("RemoteViews should not be null", views)
         assertEquals("RemoteViews layout should be widget_compact_initial",
-            R.layout.widget_compact_initial, views.layoutId)
+            R.layout.widget_compact_initial, captor.firstValue.layoutId)
+        captor.allValues.forEach { views ->
+            assertTrue("Widget root should have a click handler", views.hasClickHandler(ctx, R.id.widget_root))
+        }
     }
 }

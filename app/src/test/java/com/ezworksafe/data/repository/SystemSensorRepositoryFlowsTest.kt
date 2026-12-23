@@ -108,7 +108,7 @@ class SystemSensorRepositoryFlowsTest {
     }
 
     @Test
-    fun `mic active when permission granted and app ops allowed`() = runTest {
+    fun `mic active when permission granted`() = runTest {
         grantMicPermission()
 
         val status = repo.observeSensor(SensorType.MICROPHONE).first()
@@ -122,7 +122,7 @@ class SystemSensorRepositoryFlowsTest {
     }
 
     @Test
-    fun `camera active when permission granted and app ops allowed`() = runTest {
+    fun `camera active when permission granted`() = runTest {
         grantCameraPermission()
         setupCamera()
 
@@ -324,6 +324,26 @@ class AppOpsBlockedApi27Test {
         val repo = SystemSensorRepository(context)
         val status = repo.observeSensor(SensorType.MICROPHONE).first()
         assertEquals(SensorStatus.Unknown, status)
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `mic active when app ops allowed on API 27`() = runTest {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
+
+        val appOps = mock<AppOpsManager>().apply {
+            whenever(checkOpNoThrow(AppOpsManager.OPSTR_RECORD_AUDIO, Process.myUid(), "com.ezworksafe"))
+                .doReturn(AppOpsManager.MODE_ALLOWED)
+        }
+        val context = mock<Context>().apply {
+            whenever(getSystemService(Context.APP_OPS_SERVICE)).doReturn(appOps)
+            whenever(applicationContext).doReturn(this)
+            whenever(packageName).doReturn("com.ezworksafe")
+        }
+
+        val repo = SystemSensorRepository(context)
+        val status = repo.observeSensor(SensorType.MICROPHONE).first()
+        assertEquals(SensorStatus.Active, status)
     }
 }
 
