@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Erik Zeek
+
+package com.ezworksafe.widget
+
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
+import android.content.Context
+import android.os.Build
+import android.util.Log
+import androidx.annotation.RequiresApi
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import com.ezworksafe.data.model.SensorStatus
+import com.ezworksafe.data.model.SensorType
+import kotlin.reflect.KClass
+
+private const val TAG = "WidgetPreviews"
+
+/** Neutral statuses so picker previews do not imply live sensor access. */
+internal val previewStatuses: Map<SensorType, SensorStatus> =
+    SensorType.entries.associateWith { SensorStatus.Unknown }
+
+/** Publishes generated widget previews on Android 15+ when they are missing. */
+suspend fun updateWidgetPreviews(context: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+    updateWidgetPreview(context, SensorWidgetReceiver::class)
+    updateWidgetPreview(context, CompactWidgetReceiver::class)
+}
+
+@RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+private suspend fun <T : GlanceAppWidgetReceiver> updateWidgetPreview(
+    context: Context,
+    receiver: KClass<T>
+) {
+    val appWidgetManager = context.getSystemService(AppWidgetManager::class.java)
+    val component = ComponentName(context, receiver.java)
+    val info = appWidgetManager.installedProviders.firstOrNull { it.provider == component } ?: return
+    if (info.generatedPreviewCategories and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0) return
+
+    val result = GlanceAppWidgetManager(context).setWidgetPreviews(receiver)
+    if (result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_RATE_LIMITED) {
+        Log.w(TAG, "Widget preview update rate-limited for ${receiver.java.simpleName}")
+    }
+}

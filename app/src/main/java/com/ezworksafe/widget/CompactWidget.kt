@@ -47,6 +47,12 @@ class CompactWidget : GlanceAppWidget() {
             CompactContent(statuses = statuses)
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        provideContent {
+            CompactContent(statuses = previewStatuses)
+        }
+    }
 }
 
 @Composable
