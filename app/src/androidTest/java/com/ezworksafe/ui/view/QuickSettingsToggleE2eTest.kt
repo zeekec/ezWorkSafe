@@ -5,10 +5,12 @@ package com.ezworksafe.ui.view
 
 import android.Manifest
 import android.os.Build
-import com.ezworksafe.util.PermissionHelper
+import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.lifecycle.Lifecycle
+import com.ezworksafe.R
+import com.ezworksafe.util.PermissionHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -77,9 +79,7 @@ class QuickSettingsToggleE2eTest {
 
         ensureMicActive()
         executeShell("cmd sensor_privacy enable 0 microphone")
-        composeRule.waitUntil(6000) {
-            composeRule.onAllNodesWithText("Unknown").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForStatus(R.string.sensor_microphone, R.string.status_unknown)
     }
 
     @Test
@@ -88,9 +88,7 @@ class QuickSettingsToggleE2eTest {
 
         ensureMicUnknown()
         executeShell("cmd sensor_privacy disable 0 microphone")
-        composeRule.waitUntil(6000) {
-            composeRule.onAllNodesWithText("Active").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForStatus(R.string.sensor_microphone, R.string.status_active)
     }
 
     @Test
@@ -99,9 +97,7 @@ class QuickSettingsToggleE2eTest {
 
         ensureCamActive()
         executeShell("cmd sensor_privacy enable 0 camera")
-        composeRule.waitUntil(6000) {
-            composeRule.onAllNodesWithText("Unknown").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForStatus(R.string.sensor_camera, R.string.status_unknown)
     }
 
     @Test
@@ -110,40 +106,41 @@ class QuickSettingsToggleE2eTest {
 
         ensureCamUnknown()
         executeShell("cmd sensor_privacy disable 0 camera")
-        composeRule.waitUntil(6000) {
-            composeRule.onAllNodesWithText("Active").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForStatus(R.string.sensor_camera, R.string.status_active)
     }
 
     private fun ensureMicActive() {
         executeShell("cmd sensor_privacy disable 0 microphone")
         cycleActivityLifecycle()
-        composeRule.waitUntil(5000) {
-            composeRule.onAllNodesWithText("Active").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForStatus(R.string.sensor_microphone, R.string.status_active, 5_000)
     }
 
     private fun ensureMicUnknown() {
         executeShell("cmd sensor_privacy enable 0 microphone")
         cycleActivityLifecycle()
-        composeRule.waitUntil(5000) {
-            composeRule.onAllNodesWithText("Unknown").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForStatus(R.string.sensor_microphone, R.string.status_unknown, 5_000)
     }
 
     private fun ensureCamActive() {
         executeShell("cmd sensor_privacy disable 0 camera")
         cycleActivityLifecycle()
-        composeRule.waitUntil(5000) {
-            composeRule.onAllNodesWithText("Active").fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForStatus(R.string.sensor_camera, R.string.status_active, 5_000)
     }
 
     private fun ensureCamUnknown() {
         executeShell("cmd sensor_privacy enable 0 camera")
         cycleActivityLifecycle()
-        composeRule.waitUntil(5000) {
-            composeRule.onAllNodesWithText("Unknown").fetchSemanticsNodes().isNotEmpty()
+        waitForStatus(R.string.sensor_camera, R.string.status_unknown, 5_000)
+    }
+
+    private fun waitForStatus(sensorRes: Int, statusRes: Int, timeoutMs: Long = 6_000) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val sensor = context.getString(sensorRes)
+        val status = context.getString(statusRes)
+        composeRule.waitUntil(timeoutMs) {
+            composeRule.onAllNodes(
+                hasText(status) and hasAnySibling(hasText(sensor))
+            ).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
