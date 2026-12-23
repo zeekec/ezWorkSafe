@@ -87,7 +87,7 @@ Report at `app/build/reports/coverage/test/debug/index.html`.
 ./gradlew test
 ```
 
-57 tests across:
+80 tests across:
 - ViewModel + Repository + Service notification (JUnit, Mockito, Robolectric, `runTest`)
 - Widget state, format utils, permission helper
 
@@ -104,7 +104,7 @@ done
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-32 tests across dashboard Compose UI, widget provider metadata, notification verification via `dumpsys`, quick settings
+33 tests across dashboard Compose UI, widget provider metadata, notification verification via `dumpsys`, quick settings
 toggle, permission refresh, and themes.
 
 A scheduled CI workflow (`.github/workflows/e2e.yml`) runs these tests weekly (Monday 12:00 UTC) on a KVM-accelerated
@@ -120,11 +120,11 @@ Android 16 (API 36) emulator. Manual trigger also available via the Actions tab.
 | Widget | Glance AppWidget |
 | Architecture | MVVM (Repository → ViewModel → Composable) |
 | Async | Kotlin Coroutines + StateFlow |
-| Build | Gradle 9.7.1 + AGP 9.4.1 |
+| Build | Gradle 9.9.4 + AGP 9.5.3 |
 | Min SDK | 26 |
 | Target SDK | 36 |
-| Compile SDK | 37 |
-| Kotlin | 2.4.20 |
+| Compile SDK | 37.1 |
+| Kotlin | 2.4.21 |
 
 ---
 
