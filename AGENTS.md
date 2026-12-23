@@ -47,9 +47,9 @@ AudioManager, CameraManager), Flow/LiveData patterns. Training data may be outda
 | `just emulator-stop` | Stop default AVD |
 
 Newest target AVD is `Pixel_8_Pro_Android_17` (`system-images;android-37.0;google_apis_playstore_ps16k;x86_64`, 16 KB
-pages, Play Store). Note: `connectedDebugAndroidTest` is green on it (runner reports `31 tests, 0 failed, 1 ignored`),
-but Android 17's instrumentation serializes the `@Ignore`'d `PermissionRefreshE2eTest` into the JUnit XML as an empty
-`name="null"` failure (cosmetic — exit code still 0). See GitHub issue #212.
+pages, Play Store). `PermissionRefreshE2eTest` is skipped at runtime (its `pm revoke` would kill the instrumentation
+process), so `connectedDebugAndroidTest` is green and Android 17 does not report the empty `name="null"` JUnit failure
+that class-level `@Ignore` produced (issue #212).
 
 > `main` branch has repository rulesets requiring all changes through PRs (no direct pushes).
 

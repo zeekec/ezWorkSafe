@@ -261,7 +261,7 @@ links to official documentation.
 ## 8. Testing Libraries
 
 ### 8.1 JUnit 4 (`junit:junit:4.13.2`)
-| APIs used | `@Test`, `@Before`, `@BeforeClass`, `@Ignore`, `Assert.*`, `@Rule` |
+| APIs used | `@Test`, `@Before`, `@BeforeClass`, `Assume.assumeTrue`, `Assert.*`, `@Rule` |
 |-----------|--------------------------------------------------------------------|
 | **Used in** | All test files |
 | **Purpose** | Unit test framework — test structure, assertions, rules |
