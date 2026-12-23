@@ -55,6 +55,8 @@ class CompactWidgetE2eTest {
         assertEquals("minHeight must be 72dp ($expectedMinHeight px)",
             expectedMinHeight, ourProvider.minHeight)
         assertEquals("updatePeriodMillis must be 0", 0, ourProvider.updatePeriodMillis)
+        assertEquals("previewLayout must be widget_compact_initial",
+            R.layout.widget_compact_initial, ourProvider.previewLayout)
     }
 
     @Test

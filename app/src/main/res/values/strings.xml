@@ -23,6 +23,8 @@
     <string name="about_help_title">About &amp; Help</string>
 
     <!-- Widgets -->
+    <string name="widget_sensor_description">WiFi, Bluetooth, microphone, and camera status at a glance.</string>
+    <string name="widget_compact_description">Compact sensor status dots for WiFi, Bluetooth, microphone, and camera.</string>
     <string name="widget_placeholder">...</string>
     <string name="widget_last_updated">Updated %1$s</string>
 

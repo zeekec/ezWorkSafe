@@ -54,6 +54,12 @@ class SensorWidget : GlanceAppWidget() {
             WidgetContent(statuses = statuses)
         }
     }
+
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        provideContent {
+            WidgetContent(statuses = previewStatuses)
+        }
+    }
 }
 
 @Composable

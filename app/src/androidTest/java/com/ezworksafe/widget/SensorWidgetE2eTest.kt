@@ -65,6 +65,8 @@ class SensorWidgetE2eTest {
         assertEquals("minHeight must be 40dp ($expectedMinHeight px)",
             expectedMinHeight, ourProvider.minHeight)
         assertEquals("updatePeriodMillis must be 0", 0, ourProvider.updatePeriodMillis)
+        assertEquals("previewLayout must be widget_initial_layout",
+            R.layout.widget_initial_layout, ourProvider.previewLayout)
     }
 
     @Test
