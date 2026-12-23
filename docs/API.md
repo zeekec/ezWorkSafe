@@ -302,7 +302,7 @@ links to official documentation.
 
 **File:** `data/model/SensorStatus.kt`
 
-User-facing labels are mapped in `ui/SensorResources.kt` via `SensorStatus.labelRes()`.
+User-facing labels and colors are mapped in `ui/SensorResources.kt` via `SensorStatus.labelRes()` and `SensorStatus.color`.
 
 ### 9.2 SensorType (enum)
 | Value | Display Name Resource | Short Name Resource |

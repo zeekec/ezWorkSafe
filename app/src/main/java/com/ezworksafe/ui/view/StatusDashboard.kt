@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ezworksafe.R
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
+import com.ezworksafe.ui.color
 import com.ezworksafe.ui.displayNameRes
 import com.ezworksafe.ui.labelRes
 import com.ezworksafe.ui.viewmodel.SensorViewModel

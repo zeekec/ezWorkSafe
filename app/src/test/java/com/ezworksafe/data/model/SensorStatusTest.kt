@@ -4,6 +4,7 @@
 package com.ezworksafe.data.model
 
 import com.ezworksafe.R
+import com.ezworksafe.ui.color
 import com.ezworksafe.ui.displayNameRes
 import com.ezworksafe.ui.labelRes
 import com.ezworksafe.ui.shortNameRes
