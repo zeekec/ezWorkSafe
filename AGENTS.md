@@ -40,7 +40,9 @@ AudioManager, CameraManager), Flow/LiveData patterns. Training data may be outda
   exclusion required for Robolectric sandbox. Do not remove.
 - **`src/testShared/` wiring** (`app/build.gradle.kts:169-173`) — added to both unit and androidTest KotlinCompile tasks
   via `source(fileTree(...))`. Shared test doubles (e.g., `FakeSensorRepository`) are visible to both suites.
-- **Codecov ignores** (`codecov.yml`) — `MainActivity` and `AppInfoDialog` are excluded from coverage.
+- **Codecov ignores** (`codecov.yml`) — `MainActivity`, `AppInfoDialog`, `EzWorkSafeApp`, the Glance widget
+  composables, and the `WidgetPreviews` publishing glue are excluded from unit coverage. `WidgetPreviewPolicy.kt`
+  stays covered; device-dependent behavior is covered by E2E.
 
 ## Emulator Commands
 | Command | Purpose |
