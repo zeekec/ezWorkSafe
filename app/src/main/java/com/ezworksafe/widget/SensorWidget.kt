@@ -126,9 +126,9 @@ private fun WidgetContent(statuses: Map<SensorType, SensorStatus>) {
                         if (index < micCamList.lastIndex) {
                             Box(
                                 modifier = GlanceModifier
-                            .size(1.dp, 30.dp)
-                                .background(ColorProvider(colors.borderColor))
-                        ) { }
+                                    .size(1.dp, 30.dp)
+                                    .background(ColorProvider(colors.borderColor))
+                            ) { }
                         }
                     }
                 }
