@@ -40,6 +40,7 @@
     <string name="permission_denied_multiple">Permissions denied: %1$s. Sensor status may be unavailable.</string>
 
     <!-- About & Help -->
+    <string name="unknown_version">?</string>
     <string name="about_version">ezWorkSafe v%1$s</string>
     <string name="about_description">Real-time visibility into WiFi, Bluetooth, Microphone, and Camera access status for workplace safety and privacy.</string>
     <string name="about_copyright">Copyright 2026 Erik Zeek</string>

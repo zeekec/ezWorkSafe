@@ -90,7 +90,7 @@ fun AppInfoDialog(
                 } else {
                     @Suppress("DEPRECATION")
                     context.packageManager.getPackageInfo(context.packageName, 0).versionName
-                } ?: "?"
+                } ?: stringResource(R.string.unknown_version)
                 Text(
                     text = stringResource(R.string.about_version, versionName),
                     fontWeight = FontWeight.SemiBold
