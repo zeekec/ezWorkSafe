@@ -42,7 +42,7 @@ import com.ezworksafe.ui.view.MainActivity
 class CompactWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val statuses = WidgetState.statuses
+        val statuses = WidgetState.snapshot.statuses
         provideContent {
             CompactContent(statuses = statuses)
         }

@@ -49,7 +49,7 @@ private val micCamSensors = setOf(SensorType.MICROPHONE, SensorType.CAMERA)
 class SensorWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val statuses = WidgetState.statuses
+        val statuses = WidgetState.snapshot.statuses
         provideContent {
             WidgetContent(statuses = statuses)
         }

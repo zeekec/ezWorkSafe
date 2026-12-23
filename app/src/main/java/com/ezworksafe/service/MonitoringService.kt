@@ -104,13 +104,15 @@ class MonitoringService : Service() {
             ) { wifi, bt, mic, cam -> SensorSnapshot(wifi, bt, mic, cam) }
                 .distinctUntilChanged()
                 .collect { snapshot ->
-                    WidgetState.statuses = mapOf(
-                        SensorType.WIFI to snapshot.wifi,
-                        SensorType.BLUETOOTH to snapshot.bt,
-                        SensorType.MICROPHONE to snapshot.mic,
-                        SensorType.CAMERA to snapshot.cam
+                    WidgetState.update(
+                        mapOf(
+                            SensorType.WIFI to snapshot.wifi,
+                            SensorType.BLUETOOTH to snapshot.bt,
+                            SensorType.MICROPHONE to snapshot.mic,
+                            SensorType.CAMERA to snapshot.cam
+                        ),
+                        System.currentTimeMillis()
                     )
-                    WidgetState.lastRefreshTime = System.currentTimeMillis()
                     pushWidgetUpdate(snapshot.wifi, snapshot.bt, snapshot.mic, snapshot.cam)
                     startForegroundNotification(
                         createNotification(
@@ -154,7 +156,7 @@ class MonitoringService : Service() {
         if (sensorIds.isNotEmpty()) {
             val views = buildWidgetRemoteViews(
                 this, wifi, bt, mic, cam,
-                WidgetState.lastRefreshTime, android.text.format.DateFormat.getTimeFormat(this),
+                WidgetState.snapshot.lastRefreshTime, android.text.format.DateFormat.getTimeFormat(this),
                 openAppIntent = openAppIntent
             )
             for (widgetId in sensorIds) {

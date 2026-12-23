@@ -13,42 +13,49 @@ class WidgetStateTest {
 
     @Before
     fun setUp() {
-        WidgetState.lastRefreshTime = 0L
-        WidgetState.statuses = SensorType.entries.associateWith {
-            SensorStatus.Unavailable
-        }
+        WidgetState.reset()
     }
 
     @Test
-    fun `default statuses are Unavailable for all four sensors`() {
-        val statuses = WidgetState.statuses
-        assertEquals(4, statuses.size)
+    fun `default snapshot is Unavailable for all sensors with zero timestamp`() {
+        val snapshot = WidgetState.snapshot
+        assertEquals(4, snapshot.statuses.size)
         SensorType.entries.forEach { type ->
-            assertEquals(SensorStatus.Unavailable, statuses[type])
+            assertEquals(SensorStatus.Unavailable, snapshot.statuses[type])
         }
+        assertEquals(0L, snapshot.lastRefreshTime)
     }
 
     @Test
-    fun `can update and read statuses`() {
+    fun `update replaces statuses and timestamp together`() {
         val expected = mapOf(
             SensorType.WIFI to SensorStatus.Active,
             SensorType.BLUETOOTH to SensorStatus.Blocked,
             SensorType.MICROPHONE to SensorStatus.Denied,
-            SensorType.CAMERA to SensorStatus.Unavailable
+            SensorType.CAMERA to SensorStatus.Unknown
         )
-        WidgetState.statuses = expected
-        assertEquals(expected, WidgetState.statuses)
+        WidgetState.update(expected, 123L)
+
+        assertEquals(expected, WidgetState.snapshot.statuses)
+        assertEquals(123L, WidgetState.snapshot.lastRefreshTime)
     }
 
     @Test
-    fun `lastRefreshTime starts at zero`() {
-        assertEquals(0L, WidgetState.lastRefreshTime)
+    fun `update defensively copies the status map`() {
+        val mutable = mutableMapOf<SensorType, SensorStatus>(SensorType.WIFI to SensorStatus.Active)
+        WidgetState.update(mutable, 1L)
+
+        mutable[SensorType.WIFI] = SensorStatus.Blocked
+
+        assertEquals(SensorStatus.Active, WidgetState.snapshot.statuses[SensorType.WIFI])
     }
 
     @Test
-    fun `lastRefreshTime can be updated`() {
-        val time = System.currentTimeMillis()
-        WidgetState.lastRefreshTime = time
-        assertEquals(time, WidgetState.lastRefreshTime)
+    fun `reset restores the default snapshot`() {
+        WidgetState.update(mapOf(SensorType.CAMERA to SensorStatus.Denied), 99L)
+        WidgetState.reset()
+
+        assertEquals(SensorStatus.Unavailable, WidgetState.snapshot.statuses[SensorType.CAMERA])
+        assertEquals(0L, WidgetState.snapshot.lastRefreshTime)
     }
 }
