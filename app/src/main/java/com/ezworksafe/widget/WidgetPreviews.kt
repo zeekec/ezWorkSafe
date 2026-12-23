@@ -4,35 +4,17 @@
 package com.ezworksafe.widget
 
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
-import androidx.collection.IntSet
-import androidx.collection.intSetOf
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import com.ezworksafe.data.model.SensorStatus
-import com.ezworksafe.data.model.SensorType
 import kotlinx.coroutines.CancellationException
 import kotlin.reflect.KClass
 
 private const val TAG = "WidgetPreviews"
-
-/** Neutral statuses so picker previews do not imply live sensor access. */
-internal val previewStatuses: Map<SensorType, SensorStatus> =
-    SensorType.entries.associateWith { SensorStatus.Unknown }
-
-internal fun needsPreview(generatedCategories: Int): Boolean =
-    generatedCategories and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN == 0
-
-internal fun previewCategories(): IntSet =
-    intSetOf(AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN)
-
-internal fun isRateLimited(result: Int): Boolean =
-    result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_RATE_LIMITED
 
 /** Publishes generated widget previews on Android 15+ when they are missing. */
 suspend fun updateWidgetPreviews(context: Context) {

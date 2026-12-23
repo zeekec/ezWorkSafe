@@ -1,3 +1,9 @@
+# Glance composables and application bootstrap require a widget host/device;
+# their behavior is covered by the E2E suite instead of unit tests.
 ignore:
+  - "app/src/main/java/com/ezworksafe/EzWorkSafeApp.kt"
   - "app/src/main/java/com/ezworksafe/ui/view/AppInfoDialog.kt"
   - "app/src/main/java/com/ezworksafe/ui/view/MainActivity.kt"
+  - "app/src/main/java/com/ezworksafe/widget/CompactWidget.kt"
+  - "app/src/main/java/com/ezworksafe/widget/SensorWidget.kt"
+  - "app/src/main/java/com/ezworksafe/widget/WidgetPreviews.kt"
