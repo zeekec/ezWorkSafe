@@ -10,6 +10,8 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import androidx.collection.IntSet
+import androidx.collection.intSetOf
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import com.ezworksafe.data.model.SensorStatus
@@ -25,6 +27,9 @@ internal val previewStatuses: Map<SensorType, SensorStatus> =
 
 internal fun needsPreview(generatedCategories: Int): Boolean =
     generatedCategories and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN == 0
+
+internal fun previewCategories(): IntSet =
+    intSetOf(AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN)
 
 internal fun isRateLimited(result: Int): Boolean =
     result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_RATE_LIMITED
@@ -47,7 +52,7 @@ private suspend fun <T : GlanceAppWidgetReceiver> updateWidgetPreview(
         val info = appWidgetManager.installedProviders.firstOrNull { it.provider == component } ?: return
         if (!needsPreview(info.generatedPreviewCategories)) return
 
-        val result = GlanceAppWidgetManager(context).setWidgetPreviews(receiver)
+        val result = GlanceAppWidgetManager(context).setWidgetPreviews(receiver, previewCategories())
         if (isRateLimited(result)) {
             Log.w(TAG, "Widget preview update rate-limited for ${receiver.java.simpleName}")
         }

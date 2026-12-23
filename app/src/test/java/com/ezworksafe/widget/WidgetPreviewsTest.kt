@@ -47,6 +47,13 @@ class WidgetPreviewsTest {
     }
 
     @Test
+    fun `preview categories target home screen only`() {
+        val categories = previewCategories()
+        assertTrue(categories.contains(AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN))
+        assertFalse(categories.contains(AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD))
+    }
+
+    @Test
     fun `rate limit result is recognized`() {
         assertTrue(isRateLimited(GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_RATE_LIMITED))
         assertFalse(isRateLimited(GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS))
