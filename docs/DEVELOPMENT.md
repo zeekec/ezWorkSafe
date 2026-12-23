@@ -18,6 +18,14 @@ git config core.hooksPath .githooks
 
 The hook blocks committing `keystore.properties`.
 
+### Dependency verification
+
+`gradle/verification-metadata.xml` pins SHA-256 checksums for resolved dependencies. After adding or upgrading a dependency, regenerate it:
+
+```bash
+./gradlew --write-verification-metadata sha256 help assembleDebug assembleRelease test lint assembleDebugAndroidTest
+```
+
 ### App version
 
 The app version is **derived from the nearest `vX.Y.Z` git tag** at configuration time in `app/build.gradle.kts`. There
