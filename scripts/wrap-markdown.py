@@ -1,9 +1,72 @@
 #!/usr/bin/env python3
 """Word-wrap markdown paragraphs at given width, preserving code/tables/lists."""
 
+import pathlib
+import re
+import subprocess
 import sys
 import textwrap
-import re
+
+
+def discover_markdown_files():
+    """Return tracked markdown files, falling back to a filesystem walk."""
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "*.md"],
+            check=True, capture_output=True, text=True
+        )
+        files = [line for line in result.stdout.splitlines() if line.strip()]
+        if files:
+            return files
+    except (OSError, subprocess.CalledProcessError):
+        pass
+
+    ignored = {".git", ".gradle", ".opencode", "build", "node_modules"}
+    return sorted(
+        str(path) for path in pathlib.Path(".").rglob("*.md")
+        if not ignored.intersection(path.parts)
+    )
+
+
+def wrap_list_lines(lines, width):
+    """Unwrap and rewrap a single list item, preserving its marker prefix."""
+    output = []
+    paragraph = []
+
+    def flush():
+        if not paragraph:
+            return
+        first = paragraph[0]
+        match = re.match(r"^(\s*(?:[-*+]|\d+[.)]|>)\s+)", first)
+        if not match:
+            output.extend(paragraph)
+            paragraph.clear()
+            return
+        prefix = match.group(1)
+        text = " ".join(
+            [first[len(prefix):].strip()] + [line.strip() for line in paragraph[1:]]
+        )
+        output.append(
+            textwrap.fill(
+                text,
+                width=width,
+                initial_indent=prefix,
+                subsequent_indent=" " * len(prefix),
+                break_long_words=False,
+                break_on_hyphens=False,
+            )
+        )
+        paragraph.clear()
+
+    for line in lines:
+        if not line.strip():
+            flush()
+            output.append("")
+        else:
+            paragraph.append(line)
+    flush()
+    return output
+
 
 def wrap_file(path, width=120):
     with open(path) as f:
@@ -97,12 +160,7 @@ def wrap_file(path, width=120):
                 list_lines.append(next_line)
                 i += 1
 
-            # Unwrap and rewrap the list content
-            for li in list_lines:
-                if not li.strip():
-                    result.append('')
-                else:
-                    result.append(li)
+            result.extend(wrap_list_lines(list_lines, width))
             continue
 
         # Regular paragraph — collect lines, unwrap, rewrap
@@ -152,7 +210,7 @@ def wrap_file(path, width=120):
 
 
 if __name__ == '__main__':
-    files = sys.argv[1:] if len(sys.argv) > 1 else []
+    files = sys.argv[1:] or discover_markdown_files()
     for f in files:
         wrap_file(f)
         print(f"  Wrapped: {f}")
