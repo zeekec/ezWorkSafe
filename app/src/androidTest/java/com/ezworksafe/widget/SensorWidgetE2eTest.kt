@@ -31,8 +31,7 @@ class SensorWidgetE2eTest {
     @Before
     fun setUp() {
         // Reset WidgetState to prevent cross-test pollution (E2E tests share a process)
-        WidgetState.lastRefreshTime = 0L
-        WidgetState.statuses = SensorType.entries.associateWith { SensorStatus.Unavailable }
+        WidgetState.update(SensorType.entries.associateWith { SensorStatus.Unavailable }, 0L)
 
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         appWidgetManager = AppWidgetManager.getInstance(context)
@@ -70,17 +69,20 @@ class SensorWidgetE2eTest {
 
     @Test
     fun widgetState_labels_can_be_updated() {
-        WidgetState.statuses = mapOf(
-            SensorType.WIFI to SensorStatus.Active,
-            SensorType.BLUETOOTH to SensorStatus.Blocked,
-            SensorType.MICROPHONE to SensorStatus.Denied,
-            SensorType.CAMERA to SensorStatus.Unavailable
+        WidgetState.update(
+            mapOf(
+                SensorType.WIFI to SensorStatus.Active,
+                SensorType.BLUETOOTH to SensorStatus.Blocked,
+                SensorType.MICROPHONE to SensorStatus.Denied,
+                SensorType.CAMERA to SensorStatus.Unavailable
+            ),
+            0L
         )
 
-        assertEquals(SensorStatus.Active, WidgetState.statuses[SensorType.WIFI])
-        assertEquals(SensorStatus.Blocked, WidgetState.statuses[SensorType.BLUETOOTH])
-        assertEquals(SensorStatus.Denied, WidgetState.statuses[SensorType.MICROPHONE])
-        assertEquals(SensorStatus.Unavailable, WidgetState.statuses[SensorType.CAMERA])
+        assertEquals(SensorStatus.Active, WidgetState.snapshot.statuses[SensorType.WIFI])
+        assertEquals(SensorStatus.Blocked, WidgetState.snapshot.statuses[SensorType.BLUETOOTH])
+        assertEquals(SensorStatus.Denied, WidgetState.snapshot.statuses[SensorType.MICROPHONE])
+        assertEquals(SensorStatus.Unavailable, WidgetState.snapshot.statuses[SensorType.CAMERA])
     }
 
     @Test
