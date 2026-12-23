@@ -16,6 +16,8 @@ import com.ezworksafe.EzWorkSafeApp
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
 import com.ezworksafe.data.repository.FakeSensorRepository
+import com.ezworksafe.data.repository.SensorRepository
+import org.junit.AfterClass
 import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Rule
@@ -26,13 +28,22 @@ class StatusDashboardE2eTest {
 
     companion object {
         private lateinit var fakeRepo: FakeSensorRepository
+        private var originalRepo: SensorRepository? = null
 
         @BeforeClass @JvmStatic
         fun setUpClass() {
             fakeRepo = FakeSensorRepository()
             val app = InstrumentationRegistry.getInstrumentation()
                 .targetContext.applicationContext as EzWorkSafeApp
+            originalRepo = app.sensorRepository
             app.sensorRepository = fakeRepo
+        }
+
+        @AfterClass @JvmStatic
+        fun tearDownClass() {
+            val app = InstrumentationRegistry.getInstrumentation()
+                .targetContext.applicationContext as EzWorkSafeApp
+            originalRepo?.let { app.sensorRepository = it }
         }
     }
 
