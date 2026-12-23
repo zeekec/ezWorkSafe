@@ -5,9 +5,9 @@ package com.ezworksafe.util
 
 import android.Manifest
 import android.os.Build
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,6 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [Build.VERSION_CODES.S])
@@ -23,19 +24,31 @@ class PermissionHelperTest {
     @Test
     fun `required runtime permissions include BLUETOOTH_CONNECT on API 31+`() {
         val result = PermissionHelper.getRequiredRuntimePermissions(Build.VERSION_CODES.S)
-        assertTrue(result.contains(Manifest.permission.BLUETOOTH_CONNECT))
-        assertTrue(result.contains(Manifest.permission.CAMERA))
-        assertTrue(result.contains(Manifest.permission.RECORD_AUDIO))
-        assertTrue(result.size == 3)
+        assertEquals(
+            listOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.BLUETOOTH_CONNECT
+            ),
+            result
+        )
     }
 
     @Test
     fun `required runtime permissions are CAMERA and RECORD_AUDIO pre-31`() {
-        val expected = arrayOf(
-            Manifest.permission.CAMERA,
-            Manifest.permission.RECORD_AUDIO
+        assertEquals(
+            listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO),
+            PermissionHelper.getRequiredRuntimePermissions(Build.VERSION_CODES.R)
         )
-        assertArrayEquals(expected, PermissionHelper.getRequiredRuntimePermissions(Build.VERSION_CODES.R))
+    }
+
+    @Test
+    fun `required runtime permissions cannot be modified`() {
+        assertThrows(UnsupportedOperationException::class.java) {
+            @Suppress("UNCHECKED_CAST")
+            (PermissionHelper.REQUIRED_RUNTIME_PERMISSIONS as MutableList<String>)
+                .add("android.permission.ADDED")
+        }
     }
 
     @Test
@@ -92,22 +105,40 @@ class PermissionHelperTest {
     @Test
     fun `deniedPermissionsMessage names multiple denied permissions`() {
         val app = RuntimeEnvironment.getApplication()
-        assertEquals(
-            "Permissions denied: Bluetooth, Camera, Microphone. Sensor status may be unavailable.",
-            PermissionHelper.deniedPermissionsMessage(
-                app,
-                setOf(
-                    Manifest.permission.CAMERA,
-                    Manifest.permission.RECORD_AUDIO,
-                    Manifest.permission.BLUETOOTH_CONNECT
+        val previousLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.US)
+            assertEquals(
+                "Permissions denied: Bluetooth, Camera, and Microphone. Sensor status may be unavailable.",
+                PermissionHelper.deniedPermissionsMessage(
+                    app,
+                    setOf(
+                        Manifest.permission.CAMERA,
+                        Manifest.permission.RECORD_AUDIO,
+                        Manifest.permission.BLUETOOTH_CONNECT
+                    )
                 )
             )
-        )
+        } finally {
+            Locale.setDefault(previousLocale)
+        }
     }
 
     @Test
     fun `deniedPermissionsMessage is empty when nothing was denied`() {
         val app = RuntimeEnvironment.getApplication()
         assertEquals("", PermissionHelper.deniedPermissionsMessage(app, emptySet()))
+    }
+
+    @Test
+    fun `deniedPermissionsMessage falls back to the permission suffix`() {
+        val app = RuntimeEnvironment.getApplication()
+        assertEquals(
+            "Permission denied: CUSTOM_PERMISSION. Sensor status may be unavailable.",
+            PermissionHelper.deniedPermissionsMessage(
+                app,
+                setOf("android.permission.CUSTOM_PERMISSION")
+            )
+        )
     }
 }

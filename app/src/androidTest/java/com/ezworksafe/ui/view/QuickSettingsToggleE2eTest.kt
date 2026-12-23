@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
 class QuickSettingsToggleE2eTest {
 
     private val permissionRule = GrantPermissionRule.grant(
-        *PermissionHelper.REQUIRED_RUNTIME_PERMISSIONS
+        *PermissionHelper.REQUIRED_RUNTIME_PERMISSIONS.toTypedArray()
     )
 
     private val composeRule = createAndroidComposeRule<MainActivity>()

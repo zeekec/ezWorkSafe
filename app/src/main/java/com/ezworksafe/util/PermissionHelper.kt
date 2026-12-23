@@ -6,16 +6,18 @@ package com.ezworksafe.util
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.icu.text.ListFormatter
 import android.os.Build
 import androidx.core.content.ContextCompat
 import com.ezworksafe.R
+import java.util.Collections
 
 /** Determines which runtime permissions this app requires and whether they're granted. */
 object PermissionHelper {
 
-    /** Lazily computed list of permissions to request at runtime. */
-    val REQUIRED_RUNTIME_PERMISSIONS: Array<String> by lazy {
-        getRequiredRuntimePermissions()
+    /** Lazily computed read-only list of permissions to request at runtime. */
+    val REQUIRED_RUNTIME_PERMISSIONS: List<String> by lazy {
+        Collections.unmodifiableList(getRequiredRuntimePermissions())
     }
 
     /**
@@ -24,7 +26,7 @@ object PermissionHelper {
      * - [CAMERA] and [RECORD_AUDIO] are always required (for Mic/Cam access checks).
      * - [BLUETOOTH_CONNECT] is added on API 31+ for Bluetooth status queries.
      */
-    fun getRequiredRuntimePermissions(sdk: Int = Build.VERSION.SDK_INT): Array<String> {
+    fun getRequiredRuntimePermissions(sdk: Int = Build.VERSION.SDK_INT): List<String> {
         val permissions = mutableListOf(
             Manifest.permission.CAMERA,
             Manifest.permission.RECORD_AUDIO
@@ -32,7 +34,7 @@ object PermissionHelper {
         if (sdk >= Build.VERSION_CODES.S) {
             permissions.add(Manifest.permission.BLUETOOTH_CONNECT)
         }
-        return permissions.toTypedArray()
+        return permissions
     }
 
     /** Returns `true` when all runtime permissions are currently granted. */
@@ -53,7 +55,10 @@ object PermissionHelper {
         return if (names.size == 1) {
             context.getString(R.string.permission_denied_single, names.first())
         } else {
-            context.getString(R.string.permission_denied_multiple, names.joinToString(", "))
+            context.getString(
+                R.string.permission_denied_multiple,
+                ListFormatter.getInstance().format(names)
+            )
         }
     }
 
