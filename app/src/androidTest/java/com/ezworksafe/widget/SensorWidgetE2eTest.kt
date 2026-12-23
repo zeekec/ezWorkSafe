@@ -12,8 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ezworksafe.R
 import com.ezworksafe.data.model.SensorStatus
-import com.ezworksafe.data.model.SensorType
-import com.ezworksafe.widget.buildWidgetRemoteViews
+import com.ezworksafe.testutil.textFor
 import com.ezworksafe.ui.view.MainActivity
 import java.text.DateFormat
 import org.junit.Assert.assertEquals
@@ -30,9 +29,6 @@ class SensorWidgetE2eTest {
 
     @Before
     fun setUp() {
-        // Reset WidgetState to prevent cross-test pollution (E2E tests share a process)
-        WidgetState.update(SensorType.entries.associateWith { SensorStatus.Unavailable }, 0L)
-
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         appWidgetManager = AppWidgetManager.getInstance(context)
         widgetComponentName = ComponentName(context, SensorWidgetReceiver::class.java)
@@ -70,21 +66,26 @@ class SensorWidgetE2eTest {
     }
 
     @Test
-    fun widgetState_labels_can_be_updated() {
-        WidgetState.update(
-            mapOf(
-                SensorType.WIFI to SensorStatus.Active,
-                SensorType.BLUETOOTH to SensorStatus.Blocked,
-                SensorType.MICROPHONE to SensorStatus.Denied,
-                SensorType.CAMERA to SensorStatus.Unavailable
-            ),
-            0L
+    fun widget_remote_views_render_status_labels() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val views = buildWidgetRemoteViews(
+            context = context,
+            wifi = SensorStatus.Active,
+            bt = SensorStatus.Blocked,
+            mic = SensorStatus.Denied,
+            cam = SensorStatus.Unavailable,
+            lastRefreshTime = 0L,
+            timeFormat = DateFormat.getTimeInstance()
         )
 
-        assertEquals(SensorStatus.Active, WidgetState.snapshot.statuses[SensorType.WIFI])
-        assertEquals(SensorStatus.Blocked, WidgetState.snapshot.statuses[SensorType.BLUETOOTH])
-        assertEquals(SensorStatus.Denied, WidgetState.snapshot.statuses[SensorType.MICROPHONE])
-        assertEquals(SensorStatus.Unavailable, WidgetState.snapshot.statuses[SensorType.CAMERA])
+        assertEquals(context.getString(R.string.status_active), views.textFor(context, R.id.status_wifi)?.toString())
+        assertEquals(context.getString(R.string.status_blocked), views.textFor(context, R.id.status_bt)?.toString())
+        assertEquals(context.getString(R.string.status_denied), views.textFor(context, R.id.status_mic)?.toString())
+        assertEquals(context.getString(R.string.status_unavailable), views.textFor(context, R.id.status_cam)?.toString())
+        assertEquals(context.getString(R.string.sensor_wifi_short), views.textFor(context, R.id.label_wifi)?.toString())
+        assertEquals(context.getString(R.string.sensor_bluetooth_short), views.textFor(context, R.id.label_bt)?.toString())
+        assertEquals(context.getString(R.string.sensor_microphone_short), views.textFor(context, R.id.label_mic)?.toString())
+        assertEquals(context.getString(R.string.sensor_camera_short), views.textFor(context, R.id.label_cam)?.toString())
     }
 
     @Test
