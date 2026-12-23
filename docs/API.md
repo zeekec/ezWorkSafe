@@ -131,9 +131,9 @@ links to official documentation.
 ### 3.4 Lifecycle (`androidx.lifecycle:lifecycle-*-2.11.0`)
 | Artifacts | `lifecycle-runtime-ktx:2.11.0`, `lifecycle-viewmodel-compose:2.11.0`, `lifecycle-runtime-compose:2.11.0` |
 |-----------|-------------------------------------------------------------------------------------------------------|
-| **APIs used** | `AndroidViewModel`, `viewModelScope`, `viewModel()` (compose function), `ViewModelProvider` |
-| **Used in** | `SensorViewModel.kt`, `MainActivity.kt` |
-| **Purpose** | ViewModel with lifecycle-scoped coroutines, Compose integration for ViewModel resolution |
+| **APIs used** | `AndroidViewModel`, `viewModelScope`, `viewModel()` (compose function), `ViewModelProvider`, `collectAsStateWithLifecycle` |
+| **Used in** | `SensorViewModel.kt`, `MainActivity.kt`, `StatusDashboard.kt` |
+| **Purpose** | ViewModel with lifecycle-scoped coroutines, Compose integration for ViewModel resolution, and flow collection that stops below `STARTED` |
 | **Docs** | https://developer.android.com/jetpack/androidx/releases/lifecycle |
 
 ### 3.5 Core KTX (`androidx.core:core-ktx:1.19.1`)
