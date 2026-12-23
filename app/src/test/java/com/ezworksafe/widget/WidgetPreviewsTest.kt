@@ -94,4 +94,10 @@ class WidgetPreviewsTest {
 
         updateWidgetPreviews(context)
     }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.BAKLAVA])
+    fun `does not crash when widget services are unavailable`() = runTest {
+        updateWidgetPreviews(mock())
+    }
 }
