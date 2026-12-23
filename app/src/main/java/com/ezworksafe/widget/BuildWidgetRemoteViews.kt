@@ -9,6 +9,7 @@ import android.widget.RemoteViews
 import com.ezworksafe.R
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
+import com.ezworksafe.ui.color
 import com.ezworksafe.ui.labelRes
 import java.text.DateFormat
 import java.util.Date

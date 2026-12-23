@@ -3,12 +3,6 @@
 
 package com.ezworksafe.data.model
 
-private val ACTIVE_COLOR = 0xFF4CAF50.toInt()
-private val DENIED_COLOR = 0xFFF44336.toInt()
-private val BLOCKED_COLOR = 0xFFFF9800.toInt()
-private val UNKNOWN_COLOR = 0xFF78909C.toInt()
-private val UNAVAILABLE_COLOR = 0xFF616161.toInt()
-
 /**
  * Represents the status of a device sensor.
  *
@@ -16,25 +10,24 @@ private val UNAVAILABLE_COLOR = 0xFF616161.toInt()
  * currently in use. [Active] means the runtime permission is granted AND AppOps allows
  * hardware access. For WiFi/BT it means the radio is enabled.
  *
- * User-facing labels live in the UI layer so this model stays Android-resource free.
+ * User-facing labels and colors live in the UI layer so this model stays Android-resource
+ * free.
  */
-sealed class SensorStatus(
-    val color: Int
-) {
+sealed class SensorStatus {
     /** Permission granted and AppOps permits access (or radio is on for WiFi/BT). */
-    data object Active : SensorStatus(ACTIVE_COLOR)
+    data object Active : SensorStatus()
 
     /** Runtime permission not granted by the user. */
-    data object Denied : SensorStatus(DENIED_COLOR)
+    data object Denied : SensorStatus()
 
     /** Device-wide restriction, such as a disabled radio or a verified system privacy block. */
-    data object Blocked : SensorStatus(BLOCKED_COLOR)
+    data object Blocked : SensorStatus()
 
     /** Access could not be determined; do not claim either allowed or blocked. */
-    data object Unknown : SensorStatus(UNKNOWN_COLOR)
+    data object Unknown : SensorStatus()
 
     /** Sensor hardware or system service not available on this device. */
-    data object Unavailable : SensorStatus(UNAVAILABLE_COLOR)
+    data object Unavailable : SensorStatus()
 }
 
 /** Identifies which device sensor is being queried. */

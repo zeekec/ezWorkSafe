@@ -3,6 +3,7 @@
 
 package com.ezworksafe.widget
 
+import androidx.annotation.VisibleForTesting
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
 
@@ -35,12 +36,13 @@ object WidgetState {
         get() = current
 
     /** Replaces statuses and timestamp atomically; [statuses] is defensively copied. */
-    fun update(statuses: Map<SensorType, SensorStatus>, lastRefreshTime: Long) {
+    internal fun update(statuses: Map<SensorType, SensorStatus>, lastRefreshTime: Long) {
         current = WidgetSnapshot(statuses.toMap(), lastRefreshTime)
     }
 
     /** Restores the initial state. Intended for tests and process initialization. */
-    fun reset() {
+    @VisibleForTesting
+    internal fun reset() {
         current = defaultWidgetSnapshot()
     }
 }

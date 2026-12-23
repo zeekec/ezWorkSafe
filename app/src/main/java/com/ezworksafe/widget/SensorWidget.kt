@@ -30,6 +30,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
+import com.ezworksafe.ui.color
 import com.ezworksafe.ui.labelRes
 import com.ezworksafe.ui.shortNameRes
 import com.ezworksafe.ui.view.MainActivity

@@ -22,6 +22,7 @@ import com.ezworksafe.EzWorkSafeApp
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
 import com.ezworksafe.data.repository.SensorRepository
+import com.ezworksafe.ui.color
 import com.ezworksafe.ui.labelRes
 import com.ezworksafe.ui.view.MainActivity
 import com.ezworksafe.widget.CompactWidgetReceiver

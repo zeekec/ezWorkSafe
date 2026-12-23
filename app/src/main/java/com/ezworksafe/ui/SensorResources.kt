@@ -7,6 +7,22 @@ import com.ezworksafe.R
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
 
+private val ACTIVE_COLOR = 0xFF4CAF50.toInt()
+private val DENIED_COLOR = 0xFFF44336.toInt()
+private val BLOCKED_COLOR = 0xFFFF9800.toInt()
+private val UNKNOWN_COLOR = 0xFF78909C.toInt()
+private val UNAVAILABLE_COLOR = 0xFF616161.toInt()
+
+/** ARGB color used by Compose and RemoteViews for this status. */
+val SensorStatus.color: Int
+    get() = when (this) {
+        SensorStatus.Active -> ACTIVE_COLOR
+        SensorStatus.Denied -> DENIED_COLOR
+        SensorStatus.Blocked -> BLOCKED_COLOR
+        SensorStatus.Unknown -> UNKNOWN_COLOR
+        SensorStatus.Unavailable -> UNAVAILABLE_COLOR
+    }
+
 /** Maps a sensor status to its user-facing label resource. */
 fun SensorStatus.labelRes(): Int = when (this) {
     SensorStatus.Active -> R.string.status_active
