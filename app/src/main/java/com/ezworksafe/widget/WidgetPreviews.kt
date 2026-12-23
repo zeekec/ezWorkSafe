@@ -22,6 +22,12 @@ private const val TAG = "WidgetPreviews"
 internal val previewStatuses: Map<SensorType, SensorStatus> =
     SensorType.entries.associateWith { SensorStatus.Unknown }
 
+internal fun needsPreview(generatedCategories: Int): Boolean =
+    generatedCategories and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN == 0
+
+internal fun isRateLimited(result: Int): Boolean =
+    result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_RATE_LIMITED
+
 /** Publishes generated widget previews on Android 15+ when they are missing. */
 suspend fun updateWidgetPreviews(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
@@ -37,10 +43,10 @@ private suspend fun <T : GlanceAppWidgetReceiver> updateWidgetPreview(
     val appWidgetManager = context.getSystemService(AppWidgetManager::class.java)
     val component = ComponentName(context, receiver.java)
     val info = appWidgetManager.installedProviders.firstOrNull { it.provider == component } ?: return
-    if (info.generatedPreviewCategories and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0) return
+    if (!needsPreview(info.generatedPreviewCategories)) return
 
     val result = GlanceAppWidgetManager(context).setWidgetPreviews(receiver)
-    if (result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_RATE_LIMITED) {
+    if (isRateLimited(result)) {
         Log.w(TAG, "Widget preview update rate-limited for ${receiver.java.simpleName}")
     }
 }
