@@ -14,6 +14,7 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import com.ezworksafe.data.model.SensorStatus
 import com.ezworksafe.data.model.SensorType
+import kotlinx.coroutines.CancellationException
 import kotlin.reflect.KClass
 
 private const val TAG = "WidgetPreviews"
@@ -40,13 +41,19 @@ private suspend fun <T : GlanceAppWidgetReceiver> updateWidgetPreview(
     context: Context,
     receiver: KClass<T>
 ) {
-    val appWidgetManager = context.getSystemService(AppWidgetManager::class.java)
-    val component = ComponentName(context, receiver.java)
-    val info = appWidgetManager.installedProviders.firstOrNull { it.provider == component } ?: return
-    if (!needsPreview(info.generatedPreviewCategories)) return
+    try {
+        val appWidgetManager = context.getSystemService(AppWidgetManager::class.java)
+        val component = ComponentName(context, receiver.java)
+        val info = appWidgetManager.installedProviders.firstOrNull { it.provider == component } ?: return
+        if (!needsPreview(info.generatedPreviewCategories)) return
 
-    val result = GlanceAppWidgetManager(context).setWidgetPreviews(receiver)
-    if (isRateLimited(result)) {
-        Log.w(TAG, "Widget preview update rate-limited for ${receiver.java.simpleName}")
+        val result = GlanceAppWidgetManager(context).setWidgetPreviews(receiver)
+        if (isRateLimited(result)) {
+            Log.w(TAG, "Widget preview update rate-limited for ${receiver.java.simpleName}")
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Widget preview update failed for ${receiver.java.simpleName}", e)
     }
 }
