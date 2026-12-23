@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
 
     private fun requestRuntimePermissionsIfNeeded() {
         if (!PermissionHelper.areRuntimePermissionsGranted(this)) {
-            requestPermissionLauncher.launch(PermissionHelper.REQUIRED_RUNTIME_PERMISSIONS)
+            requestPermissionLauncher.launch(PermissionHelper.REQUIRED_RUNTIME_PERMISSIONS.toTypedArray())
         }
     }
 
